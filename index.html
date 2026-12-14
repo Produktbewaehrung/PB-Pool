@@ -211,10 +211,10 @@ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:
 #print{display:none}
 @page{size:25mm 25mm;margin:0}
 @media print{html,body{margin:0;padding:0;background:#fff}body>*:not(#print){display:none!important}#print{display:block!important}
-.lab{width:25mm;height:25mm;box-sizing:border-box;padding:1mm 1mm .6mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;break-after:page;page-break-after:always;color:#000;font-family:Inter,Arial,sans-serif}
+.lab{width:25mm;height:25mm;box-sizing:border-box;padding:1.2mm 1.5mm 1mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;break-after:page;page-break-after:always;color:#000;font-family:Inter,Arial,sans-serif}
 .lab:last-child{break-after:auto;page-break-after:auto}
-.lab .lq{width:19.5mm;height:19.5mm}.lab .lq svg{width:100%;height:100%;display:block}
-.lab b{display:block;width:100%;font-size:6.5pt;line-height:1.1;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.lab .lq{width:15.5mm;height:15.5mm;flex:none}.lab .lq svg{width:100%;height:100%;display:block}
+.lab b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;font-size:6pt;line-height:1.15;font-weight:700;text-align:center;white-space:normal;overflow-wrap:anywhere;overflow:hidden}}
 </style>
 </head>
 <body>
