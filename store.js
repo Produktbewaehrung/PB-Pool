@@ -7,23 +7,24 @@
   const TABLE=col=>col==='fahrzeuge'?'fahrzeuge':'geraete';
   const now=()=>new Date().toISOString();
   const veh=r=>({id:r.id,kennz:r.kennz,kurz:r.kurz||'',intern:r.intern||'',kraft:r.kraft||'',tags:r.tags||[],reifen:r.reifen||'',hu:r.hu||'',huErledigt:r.hu_erledigt||''});
-  const item=r=>({id:r.id,name:r.name,info:r.info||'',status:r.status,projekt:r.projekt||'',person:r.person||'',seit:r.seit||'',zuletzt:r.zuletzt||''});
+  const item=r=>({id:r.id,name:r.name,info:r.info||'',status:r.status,projekt:r.projekt||'',person:r.person||'',seit:r.seit||'',zuletzt:r.zuletzt||'',merkmale:r.merkmale||[]});
   function row(col,id,o){
     if(col==='fahrzeuge')return{id,kennz:o.kennz,kurz:o.kurz||'',intern:o.intern||'',kraft:o.kraft||'',tags:o.tags||[],reifen:o.reifen||'',hu:o.hu||null,hu_erledigt:o.huErledigt||null,updated_at:now()};
-    return{id,art:ART[col],name:o.name,info:o.info||'',status:o.status||'frei',projekt:o.projekt||null,person:o.person||null,seit:o.seit||null,zuletzt:o.zuletzt||null,updated_at:now()};
+    return{id,art:ART[col],name:o.name,info:o.info||'',status:o.status||'frei',projekt:o.projekt||null,person:o.person||null,seit:o.seit||null,zuletzt:o.zuletzt||null,merkmale:o.merkmale||[],updated_at:now()};
   }
   async function fresh(){let{data:{session}}=await sb.auth.getSession();if(!session||session.expires_at*1000<Date.now()+60000){const r=await sb.auth.refreshSession();session=r.data.session}if(!session){sb.auth.signOut()}return session}
   const ok=({error})=>{if(error)throw new Error('Speichern hat nicht geklappt: '+error.message)};
   async function load(t){
     const{data,error}=await sb.from(t).select('*');
     if(error){Pool.update({stale:true});return}
+    if(t==='merkmale'){Pool.update({data:{merkmale:data}});return}
     Pool.update({mode:'db',stale:false,data:t==='fahrzeuge'?{fahrzeuge:data.map(veh)}:{boxen:data.filter(r=>r.art==='box').map(item),werkzeuge:data.filter(r=>r.art==='werkzeug').map(item)}});
   }
-  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete')])};
+  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete'),load('merkmale')])};
   let chan=null;
   function live(on){
     if(chan){sb.removeChannel(chan);chan=null}
-    if(on)chan=sb.channel('pool').on('postgres_changes',{event:'*',schema:'public',table:'fahrzeuge'},()=>load('fahrzeuge')).on('postgres_changes',{event:'*',schema:'public',table:'geraete'},()=>load('geraete')).subscribe();
+    if(on)chan=sb.channel('pool').on('postgres_changes',{event:'*',schema:'public',table:'fahrzeuge'},()=>load('fahrzeuge')).on('postgres_changes',{event:'*',schema:'public',table:'geraete'},()=>load('geraete')).on('postgres_changes',{event:'*',schema:'public',table:'merkmale'},()=>load('merkmale')).subscribe();
   }
   Pool.store={
     async save(col,id,o){ok(await sb.from(TABLE(col)).upsert(row(col,id,o)));await load(TABLE(col))},
@@ -35,6 +36,7 @@
     },
     async login(email,password){const{error}=await sb.auth.signInWithPassword({email,password});return error||null},
     logout(){sb.auth.signOut()},
+    async addMerkmal(art,name){const{error}=await sb.from('merkmale').insert({art,name});if(error&&error.code!=='23505')throw new Error('Merkmal konnte nicht angelegt werden: '+error.message);await load('merkmale')},
     passkeyOk:!!(window.PublicKeyCredential&&navigator.credentials),
     async passkeyLogin(){const{error}=await sb.auth.signInWithPasskey();return error||null},
     async passkeyAdd(){const sess=await fresh();if(!sess)throw new Error('Deine Anmeldung ist abgelaufen. Bitte melde dich ab und mit Passwort neu an, dann klappt Face ID.');const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
