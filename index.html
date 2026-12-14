@@ -179,6 +179,7 @@ header::after{background:#ffffff12}
 nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:24px;box-shadow:0 10px 30px #0b3f7a33;padding:6px 8px;max-width:640px;margin:auto}
 .fab{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:99px;background:linear-gradient(135deg,#1a6ad8,#0f4ea8)}
 
+.it .lo{margin:8px 0 0;font-size:14px;color:var(--mute)}.it .lo b{color:var(--ink)}
 .fxs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .fx{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:4px 10px 4px 8px;border-radius:99px;background:var(--pri2);color:var(--pritx)}
 .fx svg.i{width:14px;height:14px}
@@ -240,7 +241,7 @@ const VIEWS={fuhrpark:{t:'Fuhrpark',col:'fahrzeuge',i:'car',n:'Fahrzeug'},boxen:
 const S={fahrzeuge:[],boxen:[],werkzeuge:[],merkmale:[]};
 const ART={boxen:'box',werkzeuge:'werkzeug'};
 const catalog=col=>S.merkmale.filter(m=>m.art===ART[col]).map(m=>m.name).sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));
-let fxFilter=[];
+let fxFilter=[],lagerFilter='';
 let hx='',tireFilter='',me=null,mode='load',stale=false,filter='',huFilter='',stFilter='',sortBy='name';
 
 /* Schnittstelle zur Datenablage (store.js) */
@@ -315,18 +316,18 @@ function fleet(){
   return searchBox('Kennzeichen, Fahrzeug, Merkmal')+'<div class="chips">'+[['','Alle Reifen'],...TIRES.map(t=>[t,t+'reifen ('+S.fahrzeuge.filter(v=>v.reifen===t).length+')'])].map(([k,l])=>'<button class="chip" data-tf="'+k+'" aria-pressed="'+(tireFilter===k)+'">'+e(l)+'</button>').join('')+'</div>'+
   '<div class="list">'+(list.map(({v,s})=>'<article class="card veh sx g-'+s.c+'"><div class="r1"><div class="plate"><i>D</i><span>'+e(v.kennz)+'</span></div><div class="sp"><span class="pill '+s.c+'">'+(v.hu?pl[s.c]:'HU offen')+'</span><small class="d-'+s.c+'">'+(v.hu?pre[s.c]+de(v.hu):'kein Datum')+'</small></div></div><div class="code"><b>'+e(v.kurz||'–')+'</b><small>'+e(v.intern)+'</small><button class="more" data-edit="'+e(v.id)+'" aria-label="Bearbeiten">'+ic('dots')+'</button></div><div class="r3"><div class="tags">'+(v.kraft?'<span class="tag '+e(v.kraft)+'">'+e(v.kraft)+'</span>':'')+cleanTags(v.tags).map(t=>'<span class="tag">'+e(t)+'</span>').join('')+tireBtn(v)+'</div>'+(s.c!=='ok'?'<button class="btn hu '+s.c+'" data-hu="'+e(v.id)+'">'+ic('check')+'HU erledigt</button>':'')+'</div></article>').join('')||'<p class="empty">'+(S.fahrzeuge.length?'Nichts gefunden.':'Noch keine Fahrzeuge. Tippe unten auf „Fahrzeug“.')+'</p>')+'</div>';
 }
-function card(V,x,hl){const weg=x.status==='weg';return '<article class="card it sx g-'+(weg?'weg':'frei')+(hl?' hl':'')+'"><div class="r1"><h3>'+e(x.name)+'</h3><div class="sp"><span class="pill '+(weg?'weg':'frei')+'">'+(weg?'Ausgeliehen':'Verfügbar')+'</span></div></div>'+((x.merkmale||[]).length?'<div class="fxs">'+x.merkmale.map(f=>'<span class="fx">'+ic('check')+e(f)+'</span>').join('')+'</div>':'')+(x.info?'<p class="sub">'+e(x.info)+'</p>':'')+
+function card(V,x,hl){const weg=x.status==='weg';return '<article class="card it sx g-'+(weg?'weg':'frei')+(hl?' hl':'')+'"><div class="r1"><h3>'+e(x.name)+'</h3><div class="sp"><span class="pill '+(weg?'weg':'frei')+'">'+(weg?'Ausgeliehen':'Verfügbar')+'</span></div></div>'+((x.merkmale||[]).length?'<div class="fxs">'+x.merkmale.map(f=>'<span class="fx">'+ic('check')+e(f)+'</span>').join('')+'</div>':'')+(x.lagerort?'<p class="lo">Lagerort: <b>'+e(x.lagerort)+'</b></p>':'')+(x.info?'<p class="sub">'+e(x.info)+'</p>':'')+
   (weg?'<p class="ln">Projekt: <b>'+e(x.projekt||'–')+'</b><br>'+e(x.person||'–')+' <span>· seit '+de(x.seit)+'</span></p><button class="btn b-out wide" data-ret="'+e(x.id)+'">'+ic('ret')+'Zurückgeben</button>'
   :'<p class="ln"><span>'+(x.zuletzt?'Zuletzt bei: '+e(x.zuletzt):'Noch nicht ausgeliehen')+'</span></p><button class="btn b-pri wide" data-book="'+e(x.id)+'">Buchen</button>')+'<div class="cl"><button class="link" data-edit="'+e(x.id)+'">Bearbeiten</button><button class="link" data-showqr="'+e(x.id)+'">'+ic('qr')+(x.qr?'QR zugeordnet':'QR-Code')+'</button></div></article>'}
 function items(r){
   const V=VIEWS[r],src=S[V.col];
-  const a=focusId?src.filter(x=>x.id===focusId):src.filter(x=>(!stFilter||x.status===stFilter)&&fxFilter.every(f=>(x.merkmale||[]).includes(f))&&match(x,['name','info','person','projekt','zuletzt','merkmale']));
-  const cat=catalog(V.col);
+  const a=focusId?src.filter(x=>x.id===focusId):src.filter(x=>(!stFilter||x.status===stFilter)&&fxFilter.every(f=>(x.merkmale||[]).includes(f))&&(!lagerFilter||x.lagerort===lagerFilter)&&match(x,['name','info','person','projekt','zuletzt','merkmale','lagerort']));
+  const cat=catalog(V.col),orte=lagerorte(V.col);
   const byName=(x,y)=>String(x.name).localeCompare(String(y.name),'de',{numeric:true});
   a.sort(sortBy==='seit'?(x,y)=>(x.status==='weg'?0:1)-(y.status==='weg'?0:1)||String(x.seit).localeCompare(String(y.seit))||byName(x,y):byName);
   const ch=(k,l)=>'<button class="chip" data-sf="'+k+'" aria-pressed="'+(stFilter===k)+'">'+l+'</button>';
   if(focusId)return '<div class="chips"><button class="chip" data-unfocus="1" aria-pressed="true">✕ Alle anzeigen</button></div><div class="list">'+a.map(x=>card(V,x,true)).join('')+'</div>';
-  return searchBox('Gegenstand, Person oder Projekt')+'<div class="chips"><button class="chip" data-labels="1">'+ic('qr')+' Dymo-Etiketten drucken</button><button class="chip" data-xlsx="1">Excel für Dymo</button></div><div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div>'+(cat.length?'<p class="fxl">Kann:</p><div class="chips">'+cat.map(f=>'<button class="chip fxc" data-fx="'+e(f)+'" aria-pressed="'+fxFilter.includes(f)+'">'+e(f)+'</button>').join('')+'</div>':'')+'<div class="list">'+
+  return searchBox('Gegenstand, Lagerort, Person oder Projekt')+'<div class="chips"><button class="chip" data-labels="1">'+ic('qr')+' Dymo-Etiketten drucken</button><button class="chip" data-xlsx="1">Excel für Dymo</button></div><div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div>'+(cat.length?'<p class="fxl">Kann:</p><div class="chips">'+cat.map(f=>'<button class="chip fxc" data-fx="'+e(f)+'" aria-pressed="'+fxFilter.includes(f)+'">'+e(f)+'</button>').join('')+'</div>':'')+(orte.length?'<p class="fxl">Lagerort:</p><div class="chips">'+orte.map(o=>'<button class="chip" data-lo="'+e(o)+'" aria-pressed="'+(lagerFilter===o)+'">'+e(o)+'</button>').join('')+'</div>':'')+'<div class="list">'+
   (a.map(x=>card(V,x)).join('')||'<p class="empty">'+(src.length?'Nichts gefunden.':'Noch nichts angelegt. Tippe unten auf „'+V.n+'“.')+'</p>')+'</div>';
 }
 function login(){return '<form class="card" id="login" style="display:grid;gap:14px"><h2 style="margin:0;font:800 24px var(--hd)">Willkommen</h2><p style="margin:0;color:var(--mute)">Melde dich mit dem Team-Login an.</p>'+fld('email','E-Mail','','email','required autocomplete="username"')+fld('pw','Passwort','','password','required autocomplete="current-password"')+'<p id="lerr" style="color:var(--redtx);margin:0;font-weight:600"></p><button class="btn b-pri">Anmelden</button>'+(Pool.store&&Pool.store.passkeyOk?'<button type="button" class="btn b-soft" data-pk="login">'+ic('face')+'Mit Face ID anmelden</button>':'')+'</form>'}
@@ -354,10 +355,11 @@ function huDialog(v){openDlg('<h2>HU erledigt</h2><p style="color:var(--mute)">'
 function vehDialog(v){v=v||{};openDlg('<h2>'+(v.id?'Fahrzeug bearbeiten':'Neues Fahrzeug')+'</h2>'+fld('kennz','Kennzeichen',v.kennz,'text','required placeholder="BB-AB-123" autocapitalize="characters"')+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+fld('kurz','Kurzname',v.kurz,'text','placeholder="L910"')+fld('intern','Interne Nr.',v.intern)+'</div><label>Kraftstoff<select name="kraft">'+['Elektro','Diesel','Super','Super Plus','Hybrid',''].map(k=>'<option'+(k===(v.kraft??'Diesel')?' selected':'')+' value="'+k+'">'+(k||'–')+'</option>').join('')+'</select></label>'+'<label>Reifen<select name="reifen">'+['',...TIRES].map(k=>'<option'+(k===(v.reifen||'')?' selected':'')+' value="'+k+'">'+(k?k+'reifen':'–')+'</option>').join('')+'</select></label>'+fld('tags','Merkmale, mit Komma getrennt',cleanTags(v.tags).join(', '),'text','placeholder="Transporter, Winter"')+fld('hu','Nächste HU fällig am',v.hu,'date')+acts('Speichern',v.id),
  fd=>save('fahrzeuge',v.id||newId(),{kennz:fd.kennz.trim().toUpperCase(),kurz:fd.kurz.trim(),intern:fd.intern.trim(),kraft:fd.kraft,tags:cleanTags(fd.tags.split(',').map(s=>s.trim()).filter(Boolean)),reifen:fd.reifen,hu:fd.hu||'',huErledigt:v.huErledigt||''}))}
 const fxBox=(col,sel)=>'<div class="fxpick" id="fxpick">'+catalog(col).map(f=>'<label class="fxo"><input type="checkbox" name="m" value="'+e(f)+'"'+(sel.includes(f)?' checked':'')+'><span>'+e(f)+'</span></label>').join('')+'</div>';
+const lagerorte=col=>[...new Set(S[col].map(x=>x.lagerort).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));
 function itemDialog(col,x){x=x||{};const one=Object.values(VIEWS).find(v=>v.col===col).one;openDlg('<h2>'+one+' '+(x.id?'bearbeiten':'anlegen')+'</h2>'+fld('name','Name',x.name,'text','required')+
  '<div class="lbl">Was kann '+(col==='boxen'?'die Box':'das Werkzeug')+'?</div>'+fxBox(col,x.merkmale||[])+'<div class="fxnew"><input id="fxin" placeholder="Neues Merkmal, z. B. CAN-FD" autocomplete="off"><button type="button" class="btn b-soft" data-fxadd="'+col+'">Hinzufügen</button></div>'+
- fld('info','Notiz',x.info,'text','placeholder="z. B. Zubehör, Lagerort"')+'<div class="lbl">QR-Code</div><input type="hidden" name="qr" id="qrv" value="'+e(x.qr||'')+'"><div class="qrrow"><span id="qrs">'+(x.qr?'Aufkleber zugeordnet':'Kein eigener Aufkleber, die App erzeugt einen Code')+'</span><button type="button" class="btn b-soft" data-qrassign="1">'+ic('qr')+'Aufkleber scannen</button>'+(x.qr?'<button type="button" class="link" data-qrclear="1">Entfernen</button>':'')+'</div>'+acts('Speichern',x.id),
- fd=>save(col,x.id||newId(),{...clean(x),status:x.status||'frei',name:fd.name.trim(),info:fd.info.trim(),merkmale:[...$('#frm').querySelectorAll('input[name=m]:checked')].map(i=>i.value),qr:fd.qr||''}))}
+ fld('lagerort','Lagerort',x.lagerort,'text','list="lol" placeholder="z. B. Regal 3, Fach B" autocomplete="off"')+'<datalist id="lol">'+lagerorte(col).map(o=>'<option value="'+e(o)+'">').join('')+'</datalist>'+fld('info','Notiz',x.info,'text','placeholder="z. B. Zubehör"')+'<div class="lbl">QR-Code</div><input type="hidden" name="qr" id="qrv" value="'+e(x.qr||'')+'"><div class="qrrow"><span id="qrs">'+(x.qr?'Aufkleber zugeordnet':'Kein eigener Aufkleber, die App erzeugt einen Code')+'</span><button type="button" class="btn b-soft" data-qrassign="1">'+ic('qr')+'Aufkleber scannen</button>'+(x.qr?'<button type="button" class="link" data-qrclear="1">Entfernen</button>':'')+'</div>'+acts('Speichern',x.id),
+ fd=>save(col,x.id||newId(),{...clean(x),status:x.status||'frei',name:fd.name.trim(),info:fd.info.trim(),lagerort:(fd.lagerort||'').trim(),merkmale:[...$('#frm').querySelectorAll('input[name=m]:checked')].map(i=>i.value),qr:fd.qr||''}))}
 function bookDialog(col,x){openDlg('<h2>'+e(x.name)+' buchen</h2>'+fld('person','Wer nimmt es?',lastPerson||(me&&me.name)||'','text','required autocomplete="name"')+fld('projekt','Projekt',x.projekt||'','text','required')+fld('seit','Ab',today(),'date','required')+acts('Buchen'),
  async fd=>{lastPerson=fd.person.trim();try{localStorage.setItem('pool-name',lastPerson)}catch(_){}
   const res=await Pool.store.book(col,x.id,{person:lastPerson,projekt:fd.projekt.trim(),seit:fd.seit});
@@ -406,8 +408,8 @@ async function printLabels(list,col){
 
 async function exportXlsx(list,col){
   try{await lib('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
-   const rows=list.map(x=>({Name:x.name,QR:qrText(x)}));
-   const ws=XLSX.utils.json_to_sheet(rows,{header:['Name','QR']});ws['!cols']=[{wch:30},{wch:60}];
+   const rows=list.map(x=>({Name:x.name,QR:qrText(x),Lagerort:x.lagerort||''}));
+   const ws=XLSX.utils.json_to_sheet(rows,{header:['Name','QR','Lagerort']});ws['!cols']=[{wch:30},{wch:60},{wch:20}];
    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,col==='boxen'?'Boxen':'Werkzeuge');
    XLSX.writeFile(wb,'dymo-'+col+'.xlsx');toast('Excel-Datei erstellt')}catch(err){fail(err)}
 }
@@ -433,6 +435,7 @@ document.addEventListener('click',async ev=>{
     const code=await scan('Aufkleber scannen');
     $('#frm').innerHTML=keep;onOk=ok0;[...$('#frm').querySelectorAll('input')].forEach((i,k)=>{if(vals[k]){i.value=vals[k][1];i.checked=vals[k][2]}});if(!$('#dlg').open)$('#dlg').showModal();
     if(code){const own=$('#frm').querySelector('[data-del]');const other=findItem(x=>x.qr===code&&(!own||x.id!==own.dataset.del));if(other){fail(new Error('Dieser QR-Code gehört schon zu '+other.x.name+'.'));return}$('#qrv').value=code;$('#qrs').textContent='Neuer Aufkleber erkannt, wird beim Speichern zugeordnet'}}
+  else if(d.lo!==undefined){lagerFilter=lagerFilter===d.lo?'':d.lo;render()}
   else if(d.fx){fxFilter=fxFilter.includes(d.fx)?fxFilter.filter(f=>f!==d.fx):[...fxFilter,d.fx];render()}
   else if(d.fxadd){const inp=$('#fxin'),n=inp.value.trim();if(!n)return;const box=$('#fxpick');if(!catalog(d.fxadd).includes(n)){t.disabled=true;try{await Pool.store.addMerkmal(ART[d.fxadd],n)}catch(err){t.disabled=false;return fail(err)}t.disabled=false}
     let ex=[...box.querySelectorAll('input')].find(i=>i.value===n);if(!ex){box.insertAdjacentHTML('beforeend','<label class="fxo"><input type="checkbox" name="m" value="'+e(n)+'"><span>'+e(n)+'</span></label>');ex=box.lastElementChild.querySelector('input')}ex.checked=true;inp.value='';inp.focus()}
@@ -458,7 +461,7 @@ document.addEventListener('submit',async ev=>{
 $('#add').onclick=()=>{const r=route();r==='fuhrpark'?vehDialog():itemDialog(VIEWS[r].col)};
 $('#scan').onclick=()=>scanFind();
 $('#reload').onclick=()=>{Pool.store&&Pool.store.reload();toast('Aktualisiert')};
-addEventListener('hashchange',()=>{takeHash();if(pendingQ){resolvePending();return}if(!keepFocus)focusId='';keepFocus=false;filter='';fxFilter=[];tireFilter='';huFilter='';stFilter='';render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{takeHash();if(pendingQ){resolvePending();return}if(!keepFocus)focusId='';keepFocus=false;filter='';fxFilter=[];lagerFilter='';tireFilter='';huFilter='';stFilter='';render();scrollTo(0,0)});
 render();
 }
 </script>
