@@ -12,13 +12,14 @@
     if(col==='fahrzeuge')return{id,kennz:o.kennz,kurz:o.kurz||'',intern:o.intern||'',kraft:o.kraft||'',tags:o.tags||[],reifen:o.reifen||'',hu:o.hu||null,hu_erledigt:o.huErledigt||null,updated_at:now()};
     return{id,art:ART[col],name:o.name,info:o.info||'',status:o.status||'frei',projekt:o.projekt||null,person:o.person||null,seit:o.seit||null,zuletzt:o.zuletzt||null,updated_at:now()};
   }
+  async function fresh(){let{data:{session}}=await sb.auth.getSession();if(!session||session.expires_at*1000<Date.now()+60000){const r=await sb.auth.refreshSession();session=r.data.session}if(!session){sb.auth.signOut()}return session}
   const ok=({error})=>{if(error)throw new Error('Speichern hat nicht geklappt: '+error.message)};
   async function load(t){
     const{data,error}=await sb.from(t).select('*');
     if(error){Pool.update({stale:true});return}
     Pool.update({mode:'db',stale:false,data:t==='fahrzeuge'?{fahrzeuge:data.map(veh)}:{boxen:data.filter(r=>r.art==='box').map(item),werkzeuge:data.filter(r=>r.art==='werkzeug').map(item)}});
   }
-  const loadAll=()=>Promise.all([load('fahrzeuge'),load('geraete')]);
+  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete')])};
   let chan=null;
   function live(on){
     if(chan){sb.removeChannel(chan);chan=null}
@@ -36,9 +37,9 @@
     logout(){sb.auth.signOut()},
     passkeyOk:!!(window.PublicKeyCredential&&navigator.credentials),
     async passkeyLogin(){const{error}=await sb.auth.signInWithPasskey();return error||null},
-    async passkeyAdd(){const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
+    async passkeyAdd(){const sess=await fresh();if(!sess)throw new Error('Deine Anmeldung ist abgelaufen. Bitte melde dich ab und mit Passwort neu an, dann klappt Face ID.');const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
     async passkeyList(){try{const{data}=await sb.auth.passkey.list();return data||[]}catch(_){return []}},
-    async profile(name,pw){const u={data:{name}};if(pw)u.password=pw;const{data,error}=await sb.auth.updateUser(u);if(error)throw new Error(/password/i.test(error.message)?'Das Passwort ist zu kurz oder zu einfach (mindestens 8 Zeichen).':'Speichern hat nicht geklappt: '+error.message);setMe(data.user)},
+    async profile(name,pw){if(!await fresh())throw new Error('Deine Anmeldung ist abgelaufen. Bitte neu anmelden.');const u={data:{name}};if(pw)u.password=pw;const{data,error}=await sb.auth.updateUser(u);if(error)throw new Error(/password/i.test(error.message)?'Das Passwort ist zu kurz oder zu einfach (mindestens 8 Zeichen).':'Speichern hat nicht geklappt: '+error.message);setMe(data.user)},
     reload(){loadAll()}
   };
   const nameOf=u=>u.user_metadata?.name||String(u.email||'').split('@')[0].split(/[._-]/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
