@@ -6,10 +6,10 @@
   const ART={boxen:'box',werkzeuge:'werkzeug'};
   const TABLE=col=>col==='fahrzeuge'?'fahrzeuge':'geraete';
   const now=()=>new Date().toISOString();
-  const veh=r=>({id:r.id,kennz:r.kennz,kurz:r.kurz||'',intern:r.intern||'',kraft:r.kraft||'',tags:r.tags||[],hu:r.hu||'',huErledigt:r.hu_erledigt||''});
+  const veh=r=>({id:r.id,kennz:r.kennz,kurz:r.kurz||'',intern:r.intern||'',kraft:r.kraft||'',tags:r.tags||[],reifen:r.reifen||'',hu:r.hu||'',huErledigt:r.hu_erledigt||''});
   const item=r=>({id:r.id,name:r.name,info:r.info||'',status:r.status,projekt:r.projekt||'',person:r.person||'',seit:r.seit||'',zuletzt:r.zuletzt||''});
   function row(col,id,o){
-    if(col==='fahrzeuge')return{id,kennz:o.kennz,kurz:o.kurz||'',intern:o.intern||'',kraft:o.kraft||'',tags:o.tags||[],hu:o.hu||null,hu_erledigt:o.huErledigt||null,updated_at:now()};
+    if(col==='fahrzeuge')return{id,kennz:o.kennz,kurz:o.kurz||'',intern:o.intern||'',kraft:o.kraft||'',tags:o.tags||[],reifen:o.reifen||'',hu:o.hu||null,hu_erledigt:o.huErledigt||null,updated_at:now()};
     return{id,art:ART[col],name:o.name,info:o.info||'',status:o.status||'frei',projekt:o.projekt||null,person:o.person||null,seit:o.seit||null,zuletzt:o.zuletzt||null,updated_at:now()};
   }
   const ok=({error})=>{if(error)throw new Error('Speichern hat nicht geklappt: '+error.message)};
