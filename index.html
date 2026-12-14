@@ -209,9 +209,12 @@ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:
 .qrbig{background:#fff;border-radius:18px;padding:16px;max-width:280px;width:100%;margin:auto}
 .qrbig svg{width:100%;height:auto;display:block}
 #print{display:none}
-@media print{body>*:not(#print){display:none!important}#print{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6mm;padding:0}
-.lab{border:1px dashed #999;border-radius:3mm;padding:4mm;text-align:center;break-inside:avoid;color:#000;font:11pt Inter,sans-serif}
-.lab .lq svg{width:38mm;height:38mm}.lab b{display:block;font-size:12pt;margin-top:2mm}.lab span{font-size:8pt;color:#555}}
+@page{size:25mm 25mm;margin:0}
+@media print{html,body{margin:0;padding:0;background:#fff}body>*:not(#print){display:none!important}#print{display:block!important}
+.lab{width:25mm;height:25mm;box-sizing:border-box;padding:1mm 1mm .6mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;break-after:page;page-break-after:always;color:#000;font-family:Inter,Arial,sans-serif}
+.lab:last-child{break-after:auto;page-break-after:auto}
+.lab .lq{width:19.5mm;height:19.5mm}.lab .lq svg{width:100%;height:100%;display:block}
+.lab b{display:block;width:100%;font-size:6.5pt;line-height:1.1;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -323,7 +326,7 @@ function items(r){
   a.sort(sortBy==='seit'?(x,y)=>(x.status==='weg'?0:1)-(y.status==='weg'?0:1)||String(x.seit).localeCompare(String(y.seit))||byName(x,y):byName);
   const ch=(k,l)=>'<button class="chip" data-sf="'+k+'" aria-pressed="'+(stFilter===k)+'">'+l+'</button>';
   if(focusId)return '<div class="chips"><button class="chip" data-unfocus="1" aria-pressed="true">✕ Alle anzeigen</button></div><div class="list">'+a.map(x=>card(V,x,true)).join('')+'</div>';
-  return searchBox('Gegenstand, Person oder Projekt')+'<div class="chips"><button class="chip" data-labels="1">'+ic('qr')+' QR-Etiketten drucken</button></div><div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div>'+(cat.length?'<p class="fxl">Kann:</p><div class="chips">'+cat.map(f=>'<button class="chip fxc" data-fx="'+e(f)+'" aria-pressed="'+fxFilter.includes(f)+'">'+e(f)+'</button>').join('')+'</div>':'')+'<div class="list">'+
+  return searchBox('Gegenstand, Person oder Projekt')+'<div class="chips"><button class="chip" data-labels="1">'+ic('qr')+' Dymo-Etiketten drucken</button></div><div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div>'+(cat.length?'<p class="fxl">Kann:</p><div class="chips">'+cat.map(f=>'<button class="chip fxc" data-fx="'+e(f)+'" aria-pressed="'+fxFilter.includes(f)+'">'+e(f)+'</button>').join('')+'</div>':'')+'<div class="list">'+
   (a.map(x=>card(V,x)).join('')||'<p class="empty">'+(src.length?'Nichts gefunden.':'Noch nichts angelegt. Tippe unten auf „'+V.n+'“.')+'</p>')+'</div>';
 }
 function login(){return '<form class="card" id="login" style="display:grid;gap:14px"><h2 style="margin:0;font:800 24px var(--hd)">Willkommen</h2><p style="margin:0;color:var(--mute)">Melde dich mit dem Team-Login an.</p>'+fld('email','E-Mail','','email','required autocomplete="username"')+fld('pw','Passwort','','password','required autocomplete="current-password"')+'<p id="lerr" style="color:var(--redtx);margin:0;font-weight:600"></p><button class="btn b-pri">Anmelden</button>'+(Pool.store&&Pool.store.passkeyOk?'<button type="button" class="btn b-soft" data-pk="login">'+ic('face')+'Mit Face ID anmelden</button>':'')+'</form>'}
@@ -369,7 +372,7 @@ function retDialog(col,x){openDlg('<h2>Zurückgeben?</h2><p>'+e(x.name)+' war be
 const BASE=location.origin+location.pathname;
 const qrText=x=>x.qr||BASE+'#q-'+x.id;
 const lib=(src,g)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen.'));document.head.append(sc)});
-const qrSvg=async(t,cell)=>{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js','qrcode');const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true})};
+const qrSvg=async(t,cell,lvl)=>{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js','qrcode');const q=qrcode(0,lvl||'M');q.addData(t);q.make();return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true})};
 let scanStop=null;
 function scan(title){return new Promise(async(res)=>{
   openDlg('<h2>'+e(title)+'</h2><div class="cam"><video id="cv" playsinline muted></video><i></i></div><p id="cmsg" style="color:var(--mute);text-align:center">Halte die Kamera auf den QR-Code.</p><div class="acts" style="grid-template-columns:1fr"><button class="btn b-soft" value="x">Abbrechen</button></div>');
@@ -396,7 +399,7 @@ async function showQr(col,x){
   try{$('#qrb').innerHTML=await qrSvg(qrText(x),6)}catch(err){$('#qrb').textContent=err.message}
 }
 async function printLabels(list,col){
-  try{const parts=await Promise.all(list.map(async x=>'<div class="lab"><div class="lq">'+await qrSvg(qrText(x),4)+'</div><b>'+e(x.name)+'</b><span>'+(col==='boxen'?'Breakoutbox':'Werkzeug')+' · PB-Pool</span></div>'));
+  try{const parts=await Promise.all(list.map(async x=>'<div class="lab"><div class="lq">'+await qrSvg(qrText(x),4,'L')+'</div><b>'+e(x.name)+'</b></div>'));
    let p=$('#print');if(!p){p=document.createElement('div');p.id='print';document.body.append(p)}p.innerHTML=parts.join('');
    if($('#dlg').open)$('#dlg').close();setTimeout(()=>window.print(),300)}catch(err){fail(err)}
 }
