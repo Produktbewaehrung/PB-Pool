@@ -326,7 +326,7 @@ function items(r){
   a.sort(sortBy==='seit'?(x,y)=>(x.status==='weg'?0:1)-(y.status==='weg'?0:1)||String(x.seit).localeCompare(String(y.seit))||byName(x,y):byName);
   const ch=(k,l)=>'<button class="chip" data-sf="'+k+'" aria-pressed="'+(stFilter===k)+'">'+l+'</button>';
   if(focusId)return '<div class="chips"><button class="chip" data-unfocus="1" aria-pressed="true">✕ Alle anzeigen</button></div><div class="list">'+a.map(x=>card(V,x,true)).join('')+'</div>';
-  return searchBox('Gegenstand, Person oder Projekt')+'<div class="chips"><button class="chip" data-labels="1">'+ic('qr')+' Dymo-Etiketten drucken</button></div><div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div>'+(cat.length?'<p class="fxl">Kann:</p><div class="chips">'+cat.map(f=>'<button class="chip fxc" data-fx="'+e(f)+'" aria-pressed="'+fxFilter.includes(f)+'">'+e(f)+'</button>').join('')+'</div>':'')+'<div class="list">'+
+  return searchBox('Gegenstand, Person oder Projekt')+'<div class="chips"><button class="chip" data-labels="1">'+ic('qr')+' Dymo-Etiketten drucken</button><button class="chip" data-xlsx="1">Excel für Dymo</button></div><div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div>'+(cat.length?'<p class="fxl">Kann:</p><div class="chips">'+cat.map(f=>'<button class="chip fxc" data-fx="'+e(f)+'" aria-pressed="'+fxFilter.includes(f)+'">'+e(f)+'</button>').join('')+'</div>':'')+'<div class="list">'+
   (a.map(x=>card(V,x)).join('')||'<p class="empty">'+(src.length?'Nichts gefunden.':'Noch nichts angelegt. Tippe unten auf „'+V.n+'“.')+'</p>')+'</div>';
 }
 function login(){return '<form class="card" id="login" style="display:grid;gap:14px"><h2 style="margin:0;font:800 24px var(--hd)">Willkommen</h2><p style="margin:0;color:var(--mute)">Melde dich mit dem Team-Login an.</p>'+fld('email','E-Mail','','email','required autocomplete="username"')+fld('pw','Passwort','','password','required autocomplete="current-password"')+'<p id="lerr" style="color:var(--redtx);margin:0;font-weight:600"></p><button class="btn b-pri">Anmelden</button>'+(Pool.store&&Pool.store.passkeyOk?'<button type="button" class="btn b-soft" data-pk="login">'+ic('face')+'Mit Face ID anmelden</button>':'')+'</form>'}
@@ -404,6 +404,14 @@ async function printLabels(list,col){
    if($('#dlg').open)$('#dlg').close();setTimeout(()=>window.print(),300)}catch(err){fail(err)}
 }
 
+async function exportXlsx(list,col){
+  try{await lib('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
+   const rows=list.map(x=>({Name:x.name,QR:qrText(x)}));
+   const ws=XLSX.utils.json_to_sheet(rows,{header:['Name','QR']});ws['!cols']=[{wch:30},{wch:60}];
+   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,col==='boxen'?'Boxen':'Werkzeuge');
+   XLSX.writeFile(wb,'dymo-'+col+'.xlsx');toast('Excel-Datei erstellt')}catch(err){fail(err)}
+}
+
 /* Ereignisse */
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('button');if(!t)return;const r=route(),col=VIEWS[r]?.col,d=t.dataset,find=id=>S[col].find(x=>x.id===id);
@@ -418,6 +426,7 @@ document.addEventListener('click',async ev=>{
   else if(d.unfocus){focusId='';render()}
   else if(d.showqr)showQr(col,find(d.showqr));
   else if(d.printone)printLabels([S[col].find(x=>x.id===d.printone)],col);
+  else if(d.xlsx)exportXlsx([...S[col]].sort((a,b)=>String(a.name).localeCompare(String(b.name),'de',{numeric:true})),col);
   else if(d.labels)printLabels([...S[col]].sort((a,b)=>String(a.name).localeCompare(String(b.name),'de',{numeric:true})),col);
   else if(d.qrclear){$('#qrv').value='';$('#qrs').textContent='Wird beim Speichern entfernt';t.remove()}
   else if(d.qrassign){const keep=$('#frm').innerHTML,vals=[...$('#frm').querySelectorAll('input')].map(i=>[i.name,i.value,i.checked]),ok0=onOk;
