@@ -180,6 +180,7 @@ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:
 .fab{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:99px;background:linear-gradient(135deg,#1a6ad8,#0f4ea8)}
 
 .it .lo{margin:8px 0 0;font-size:14px;color:var(--mute)}.it .lo b{color:var(--ink)}
+.hist{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:10px}.hist li{border-left:3px solid var(--pri);padding:2px 0 2px 10px}.hist span,.hist small{color:var(--mute);font-size:13px}
 .fxs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .fx{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:4px 10px 4px 8px;border-radius:99px;background:var(--pri2);color:var(--pritx)}
 .fx svg.i{width:14px;height:14px}
@@ -250,7 +251,7 @@ try{pendingQ=sessionStorage.getItem('pool-q')||''}catch(_){}
 function takeHash(){const h=location.hash.slice(1);if(h.startsWith('q-')){pendingQ=h.slice(2);try{sessionStorage.setItem('pool-q',pendingQ)}catch(_){}history.replaceState(null,'',location.pathname+location.search)}}
 takeHash();
 function resolvePending(){if(!pendingQ||mode!=='db')return;const hit=findItem(x=>x.id===pendingQ);pendingQ='';try{sessionStorage.removeItem('pool-q')}catch(_){}if(hit)showItem(hit);else toast('Gegenstand nicht gefunden')}
-const Pool=window.Pool={store:null,update(o){if('me' in o)me=o.me;if(o.data)Object.assign(S,o.data);if('mode' in o)mode=o.mode;if('stale' in o)stale=o.stale;if(mode==='login'&&location.hash)location.hash='';render();if(o.data&&o.data.boxen)resolvePending()}};
+const Pool=window.Pool={store:null,update(o){if('me' in o)me=o.me;if(o.data)Object.assign(S,o.data);if('mode' in o)mode=o.mode;if('stale' in o)stale=o.stale;if(mode==='login'&&location.hash)location.hash='';render();if(o.data&&o.data.boxen)resolvePending();if(o.data&&o.data.fahrzeuge&&mode==='db')setTimeout(huHint,400)}};
 const findItem=f=>{for(const col of ['boxen','werkzeuge']){const x=S[col].find(f);if(x)return{col,x}}return null};
 let keepFocus=false;
 function showItem(hit){focusId=hit.x.id;keepFocus=true;const v=hit.col;if(location.hash.slice(1)!==v)location.hash=v;else render();setTimeout(()=>scrollTo(0,0),50)}
@@ -318,7 +319,7 @@ function fleet(){
 }
 function card(V,x,hl){const weg=x.status==='weg';return '<article class="card it sx g-'+(weg?'weg':'frei')+(hl?' hl':'')+'"><div class="r1"><h3>'+e(x.name)+'</h3><div class="sp"><span class="pill '+(weg?'weg':'frei')+'">'+(weg?'Ausgeliehen':'Verfügbar')+'</span></div></div>'+((x.merkmale||[]).length?'<div class="fxs">'+x.merkmale.map(f=>'<span class="fx">'+ic('check')+e(f)+'</span>').join('')+'</div>':'')+(x.lagerort?'<p class="lo">Lagerort: <b>'+e(x.lagerort)+'</b></p>':'')+(x.info?'<p class="sub">'+e(x.info)+'</p>':'')+
   (weg?'<p class="ln">Projekt: <b>'+e(x.projekt||'–')+'</b><br>'+e(x.person||'–')+' <span>· seit '+de(x.seit)+'</span></p><button class="btn b-out wide" data-ret="'+e(x.id)+'">'+ic('ret')+'Zurückgeben</button>'
-  :'<p class="ln"><span>'+(x.zuletzt?'Zuletzt bei: '+e(x.zuletzt):'Noch nicht ausgeliehen')+'</span></p><button class="btn b-pri wide" data-book="'+e(x.id)+'">Buchen</button>')+'<div class="cl"><button class="link" data-edit="'+e(x.id)+'">Bearbeiten</button><button class="link" data-showqr="'+e(x.id)+'">'+ic('qr')+(x.qr?'QR zugeordnet':'QR-Code')+'</button></div></article>'}
+  :'<p class="ln"><span>'+(x.zuletzt?'Zuletzt bei: '+e(x.zuletzt):'Noch nicht ausgeliehen')+'</span></p><button class="btn b-pri wide" data-book="'+e(x.id)+'">Buchen</button>')+'<div class="cl"><button class="link" data-edit="'+e(x.id)+'">Bearbeiten</button><button class="link" data-showqr="'+e(x.id)+'">'+ic('qr')+(x.qr?'QR zugeordnet':'QR-Code')+'</button><button class="link" data-hist="'+e(x.id)+'">Verlauf</button></div></article>'}
 function items(r){
   const V=VIEWS[r],src=S[V.col];
   const a=focusId?src.filter(x=>x.id===focusId):src.filter(x=>(!stFilter||x.status===stFilter)&&fxFilter.every(f=>(x.merkmale||[]).includes(f))&&(!lagerFilter||x.lagerort===lagerFilter)&&match(x,['name','info','person','projekt','zuletzt','merkmale','lagerort']));
@@ -343,7 +344,8 @@ $('#frm').addEventListener('submit',async ev=>{
   b.disabled=false;if(keep!==false)$('#dlg').close();
 });
 const fld=(n,l,v,t='text',x='')=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+e(v)+'" '+x+'></label>';
-const acts=(ok,delId,cls='b-pri')=>'<div class="acts"><button class="btn b-soft" value="x" formnovalidate>Abbrechen</button><button class="btn '+cls+'" value="ok">'+ok+'</button></div>'+(delId?'<button class="del" type="button" data-del="'+e(delId)+'">Eintrag löschen</button>':'');
+const isAdmin=()=>mode==='demo'||(me&&me.rolle==='admin');
+const acts=(ok,delId,cls='b-pri')=>'<div class="acts"><button class="btn b-soft" value="x" formnovalidate>Abbrechen</button><button class="btn '+cls+'" value="ok">'+ok+'</button></div>'+(delId&&isAdmin()?'<button class="del" type="button" data-del="'+e(delId)+'">Eintrag löschen</button>':'');
 function fail(err){console.error(err);openDlg('<h2>Nicht gespeichert</h2><p>'+e(err&&err.message||'Die Verbindung hat nicht geklappt. Bitte nochmal versuchen.')+'</p><div class="acts" style="grid-template-columns:1fr"><button class="btn b-pri" value="x">OK</button></div>')}
 let tt;function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),2200)}
 let lastPerson='';try{lastPerson=localStorage.getItem('pool-name')||''}catch(_){}
@@ -427,6 +429,28 @@ async function backupXlsx(){
    XLSX.writeFile(wb,'pb-pool-sicherung-'+today()+'.xlsx');toast('Sicherung heruntergeladen')}catch(err){fail(err)}
 }
 
+async function histDialog(col,x){
+  openDlg('<h2>Verlauf: '+e(x.name)+'</h2><div id="hl"><p class="note">Lade…</p></div><div class="acts" style="grid-template-columns:1fr"><button class="btn b-soft" value="x">Schließen</button></div>');
+  try{const rows=(await Pool.store.history(x.id)).reverse(),ev=[];
+   for(const r of rows){const a=r.alt||{},n=r.neu||{},t=dt(r.zeit);
+    if(r.aktion==='INSERT')ev.push(['Angelegt',t,'']);
+    else if(r.aktion==='DELETE')ev.push(['Gelöscht',t,r.wer]);
+    else if(n.status==='weg'&&a.status!=='weg')ev.push(['Ausgeliehen',n.seit?de(n.seit):t,(n.person||'–')+' · '+(n.projekt||'–')]);
+    else if(a.status==='weg'&&n.status!=='weg')ev.push(['Zurückgegeben',t,a.person||'']);
+    else if((a.lagerort||'')!==(n.lagerort||''))ev.push(['Lagerort geändert',t,(n.lagerort||'–')]);}
+   ev.reverse();
+   $('#hl').innerHTML=ev.length?'<ul class="hist">'+ev.map(([w,t,d])=>'<li><b>'+e(w)+'</b> <span>'+e(t)+'</span>'+(d?'<br><small>'+e(d)+'</small>':'')+'</li>').join('')+'</ul>':'<p class="note">Noch kein Verlauf. Er wird ab dem 14.12.2026 aufgezeichnet.</p>'}
+  catch(err){$('#hl').innerHTML='<p class="note">'+e(err.message)+'</p>'}
+}
+const dt=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+const HINT_DAYS=28;
+function huHint(){
+  if($('#dlg').open)return;let k='';try{k=localStorage.getItem('pool-hu-hint')}catch(_){}if(k===today())return;
+  const due=S.fahrzeuge.filter(v=>parse(v.hu)&&(parse(v.hu)-parse(today()))/864e5<=HINT_DAYS).sort((a,b)=>String(a.hu).localeCompare(String(b.hu)));
+  if(!due.length)return;try{localStorage.setItem('pool-hu-hint',today())}catch(_){}
+  openDlg('<h2>HU bald fällig</h2><p style="color:var(--mute);margin-top:0">Diese Fahrzeuge brauchen in den nächsten 4 Wochen eine HU oder sind schon drüber:</p><ul class="hist">'+due.map(v=>{const o=parse(v.hu)<parse(today());return '<li><b>'+e(v.kennz)+'</b> '+e(v.kurz||'')+'<br><small class="d-'+(o?'over':'soon')+'">'+(o?'überfällig seit ':'fällig bis ')+de(v.hu)+'</small></li>'}).join('')+'</ul><div class="acts"><button class="btn b-soft" value="x">Später</button><button class="btn b-pri" type="button" data-go="fuhrpark">Zum Fuhrpark</button></div>');
+}
+
 /* Ereignisse */
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('button');if(!t)return;const r=route(),col=VIEWS[r]?.col,d=t.dataset,find=id=>S[col].find(x=>x.id===id);
@@ -436,10 +460,11 @@ document.addEventListener('click',async ev=>{
   else if(d.backup)backupXlsx();
   else if(d.logout)Pool.store.logout();
   else if(d.profile)profileDialog();
-  else if(d.go)location.hash=d.go;
+  else if(d.go){if($('#dlg').open)$('#dlg').close();location.hash=d.go}
   else if(d.hf!==undefined){huFilter=d.hf;render()}
   else if(d.sf!==undefined){stFilter=d.sf;render()}
   else if(d.unfocus){focusId='';render()}
+  else if(d.hist)histDialog(col,find(d.hist));
   else if(d.showqr)showQr(col,find(d.showqr));
   else if(d.printone)printLabels([S[col].find(x=>x.id===d.printone)],col);
   else if(d.xlsx)exportXlsx([...S[col]].sort((a,b)=>String(a.name).localeCompare(String(b.name),'de',{numeric:true})),col);

@@ -42,10 +42,11 @@
     async passkeyAdd(){const sess=await fresh();if(!sess)throw new Error('Deine Anmeldung ist abgelaufen. Bitte melde dich ab und mit Passwort neu an, dann klappt Face ID.');const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
     async passkeyList(){try{const{data}=await sb.auth.passkey.list();return data||[]}catch(_){return []}},
     async profile(name,pw){if(!await fresh())throw new Error('Deine Anmeldung ist abgelaufen. Bitte neu anmelden.');const u={data:{name}};if(pw)u.password=pw;const{data,error}=await sb.auth.updateUser(u);if(error)throw new Error(/password/i.test(error.message)?'Das Passwort ist zu kurz oder zu einfach (mindestens 8 Zeichen).':'Speichern hat nicht geklappt: '+error.message);setMe(data.user)},
+    async history(id){if(!await fresh())return [];const{data,error}=await sb.from('protokoll').select('zeit,aktion,wer,alt,neu').eq('datensatz',id).order('zeit',{ascending:false}).limit(200);if(error)throw new Error('Verlauf konnte nicht geladen werden: '+error.message);return data||[]},
     reload(){loadAll()}
   };
   const nameOf=u=>u.user_metadata?.name||String(u.email||'').split('@')[0].split(/[._-]/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
-  const setMe=u=>Pool.update({me:u?{email:u.email,name:nameOf(u)}:null});
+  const setMe=u=>Pool.update({me:u?{email:u.email,name:nameOf(u),rolle:u.app_metadata?.rolle||''}:null});
   let current;
   sb.auth.onAuthStateChange((ev,session)=>{
     const uid=session?.user?.id||null;if(uid===current)return;current=uid;
