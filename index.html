@@ -303,7 +303,7 @@ function home(){
   tile('boxen','box','Breakoutboxen',cnt('boxen'),meter('boxen'))+
   tile('werkzeuge','tool','Werkzeuge',cnt('werkzeuge'),meter('werkzeuge'))+
   (loans.length?'<h2 class="sec">Gerade ausgeliehen</h2><div class="card" style="padding:4px 16px">'+loans.slice(0,8).map(([x,i])=>'<div class="loan"><span class="ini">'+e(initials(x.person))+'</span><div><b>'+e(x.name)+'</b><span>'+e(x.person||'–')+' · '+e(x.projekt||'–')+' · seit '+de(x.seit)+'</span></div></div>').join('')+'</div>':'')+
-  (me?'<p class="note">Angemeldet als '+e(me.name)+'<br><button class="link" data-profile="1">Profil &amp; Passwort</button><button class="link" data-logout="1">Abmelden</button></p>':'');
+  (me?'<p class="note">Angemeldet als '+e(me.name)+'<br><button class="link" data-profile="1">Profil &amp; Passwort</button><button class="link" data-backup="1">Sicherung herunterladen</button><button class="link" data-logout="1">Abmelden</button></p>':'');
 }
 const searchBox=ph=>'<div class="search">'+ic('search')+'<input id="q" type="search" placeholder="'+ph+'" value="'+e(filter)+'" autocomplete="off" enterkeyhint="search"></div>';
 const match=(o,keys)=>{const q=filter.trim().toLowerCase();return !q||keys.some(k=>[].concat(o[k]??'').join(' ').toLowerCase().includes(q))};
@@ -414,12 +414,26 @@ async function exportXlsx(list,col){
    XLSX.writeFile(wb,'dymo-'+col+'.xlsx');toast('Excel-Datei erstellt')}catch(err){fail(err)}
 }
 
+async function backupXlsx(){
+  try{await lib('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
+   const j=v=>Array.isArray(v)?v.join(', '):v;
+   const sheet=(rows,cols)=>{const ws=XLSX.utils.json_to_sheet(rows.map(r=>Object.fromEntries(cols.map(([k,h])=>[h,j(r[k]??'')]))),{header:cols.map(c=>c[1])});ws['!cols']=cols.map(()=>({wch:20}));return ws};
+   const gc=[['id','ID'],['name','Name'],['status','Status'],['person','Person'],['projekt','Projekt'],['seit','Seit'],['zuletzt','Zuletzt bei'],['lagerort','Lagerort'],['merkmale','Merkmale'],['info','Notiz'],['qr','QR-Aufkleber']];
+   const wb=XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(wb,sheet(S.fahrzeuge,[['id','ID'],['kennz','Kennzeichen'],['kurz','Kurzname'],['intern','Interne Nr.'],['kraft','Kraftstoff'],['reifen','Reifen'],['tags','Merkmale'],['hu','HU fällig'],['huErledigt','HU erledigt am']]),'Fahrzeuge');
+   XLSX.utils.book_append_sheet(wb,sheet(S.boxen,gc),'Boxen');
+   XLSX.utils.book_append_sheet(wb,sheet(S.werkzeuge,gc),'Werkzeuge');
+   XLSX.utils.book_append_sheet(wb,sheet(S.merkmale||[],[['art','Art'],['name','Merkmal']]),'Merkmale');
+   XLSX.writeFile(wb,'pb-pool-sicherung-'+today()+'.xlsx');toast('Sicherung heruntergeladen')}catch(err){fail(err)}
+}
+
 /* Ereignisse */
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('button');if(!t)return;const r=route(),col=VIEWS[r]?.col,d=t.dataset,find=id=>S[col].find(x=>x.id===id);
   if(d.pk==='login'){t.disabled=true;const err=await Pool.store.passkeyLogin();t.disabled=false;if(err&&$('#lerr'))$('#lerr').textContent=/abort|cancel|NotAllowed/i.test(err.name+err.message)?'':'Face ID hat nicht geklappt. Hast du es schon unter „Profil“ eingerichtet?'}
   else if(d.pk==='add'){t.disabled=true;try{const r=await Pool.store.passkeyAdd();if(r!=='cancel'){$('#dlg').close();toast(r==='exists'?'Face ID ist schon eingerichtet':'Face ID eingerichtet');try{localStorage.setItem('pool-pk','1')}catch(_){}}}catch(err){$('#dlg').close();fail(err)}t.disabled=false}
   else if(d.pk==='later'){try{localStorage.setItem('pool-pk','later')}catch(_){}$('#dlg').close()}
+  else if(d.backup)backupXlsx();
   else if(d.logout)Pool.store.logout();
   else if(d.profile)profileDialog();
   else if(d.go)location.hash=d.go;
