@@ -2,7 +2,7 @@
 (function(){
   const Pool=window.Pool, conf=window.POOL_CONFIG||{};
   if(!window.supabase||!conf.url||!conf.key||/DEIN/.test(conf.url+conf.key)){Pool.update({mode:'setup'});return}
-  const sb=window.supabase.createClient(conf.url,conf.key);
+  const sb=window.supabase.createClient(conf.url,conf.key,{auth:{experimental:{passkey:true}}});
   const ART={boxen:'box',werkzeuge:'werkzeug'};
   const TABLE=col=>col==='fahrzeuge'?'fahrzeuge':'geraete';
   const now=()=>new Date().toISOString();
@@ -34,6 +34,10 @@
     },
     async login(email,password){const{error}=await sb.auth.signInWithPassword({email,password});return error||null},
     logout(){sb.auth.signOut()},
+    passkeyOk:!!(window.PublicKeyCredential&&navigator.credentials),
+    async passkeyLogin(){const{error}=await sb.auth.signInWithPasskey();return error||null},
+    async passkeyAdd(){const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
+    async passkeyList(){try{const{data}=await sb.auth.passkey.list();return data||[]}catch(_){return []}},
     async profile(name,pw){const u={data:{name}};if(pw)u.password=pw;const{data,error}=await sb.auth.updateUser(u);if(error)throw new Error(/password/i.test(error.message)?'Das Passwort ist zu kurz oder zu einfach (mindestens 8 Zeichen).':'Speichern hat nicht geklappt: '+error.message);setMe(data.user)},
     reload(){loadAll()}
   };
