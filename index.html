@@ -14,20 +14,20 @@
 <meta name="apple-mobile-web-app-title" content="Team-Pool">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#eef2f8,#080f1e);--card:light-dark(#fff,#111b2e);--card2:light-dark(#f5f7fb,#18243a);--ink:light-dark(#0d1a33,#eaf0fa);--mute:light-dark(#62708a,#93a3bd);--line:light-dark(#e2e8f1,#22314b);
---navy:#0b1f4b;--pri:#2563eb;--pri2:light-dark(#e8efff,#1b2c54);--pritx:light-dark(#1d4ed8,#9dbbff);
+--navy:#0b3f7a;--pri:#1660c9;--pri2:light-dark(#e8efff,#1b2c54);--pritx:light-dark(#1d4ed8,#9dbbff);
 --red:#e5484d;--red2:light-dark(#feecec,#3b1a1e);--redtx:light-dark(#c4282e,#ffa3a6);
 --amb:#f5a524;--amb2:light-dark(#fff4dc,#3a2c12);--ambtx:light-dark(#9a5b00,#ffcf7a);
 --grn:#2f9e5b;--grn2:light-dark(#e5f6ec,#14301f);--grntx:light-dark(#1f7a43,#8fe0b0);
 --sh:0 1px 2px #0b1f4b0f,0 6px 20px #0b1f4b12;--r:20px;
---hd:"Red Hat Display",system-ui,sans-serif}
+--hd:Inter,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
@@ -137,10 +137,51 @@ label input:focus,label select:focus{border-color:var(--pri);outline:0}
  @keyframes up{from{transform:translateY(40px);opacity:0}}
  .tile,.btn,.chip{transition:transform .12s}.tile:active,.btn:active{transform:scale(.97)}
  .toast{animation:up .2s}}
+
+/* Design 2: Farbverlauf & Glas */
+header{background:linear-gradient(135deg,#082a5c 0%,#0f4ea8 60%,#1a6ad8 100%);border-radius:0 0 34px 34px}
+header::after{background:#ffffff12}
+.bar h1{font-weight:800;letter-spacing:-.6px}
+.ib{background:#ffffff26;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#hx{display:block}#hx:empty{display:none}
+.stats{margin:18px 0 0;background:#ffffff24;border:1px solid #ffffff40;box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.stats span{color:#d6e4fb}.stats b{font-weight:800}
+.stats button{color:#fff}.stats button[aria-pressed=true]{background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff55}
+.stats .soon b{color:#ffd27a}.stats .over b{color:#ffb3b6}
+.card{box-shadow:0 10px 28px #0b3f7a14;position:relative;overflow:hidden}
+.card.sx{padding-top:19px}
+.card.sx::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--g)}
+.g-over{--g:linear-gradient(90deg,#ff5f6d,#e5484d)}.g-soon{--g:linear-gradient(90deg,#ffc24b,#f5a524)}.g-ok,.g-frei{--g:linear-gradient(90deg,#4fd18b,#30a46c)}.g-weg{--g:linear-gradient(90deg,#ff5f6d,#e5484d)}
+.r1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sp{text-align:right;flex:none}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.pill.over,.pill.weg{background:#e5484d;color:#fff}.pill.soon{background:#f5a524;color:#2b1a00}.pill.ok,.pill.frei{background:#30a46c;color:#fff}
+.sp small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.sp small.d-over{color:var(--redtx);font-weight:600}
+.code{display:flex;align-items:baseline;gap:10px;margin:12px 0 10px}
+.code b{font:800 23px/1 var(--hd);color:light-dark(#0b2a55,#e3ecff)}
+.code small{font-size:14px;color:var(--mute);flex:1}
+.code .more{margin:0 -8px 0 0;align-self:center}
+.r3{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.r3 .tags{margin:0;flex:1}
+.tag,.tire{border-radius:99px}
+.btn.hu{flex:none;border-radius:99px;min-height:44px;padding:10px 16px;font-size:15px;background:linear-gradient(135deg,#ff5f6d,#e5484d);color:#fff;box-shadow:0 6px 16px #e5484d55}
+.btn.hu.soon{background:linear-gradient(135deg,#ffc24b,#f5a524);color:#2b1a00;box-shadow:0 6px 16px #f5a52455}
+.btn.b-pri{background:linear-gradient(135deg,#1a6ad8,#0f4ea8);box-shadow:0 6px 16px #1660c955}
+.btn.b-out{box-shadow:inset 0 0 0 1.5px #e5484d;color:var(--redtx);border-radius:14px}
+.it h3{font-size:20px;font-weight:700}
+.it .sub{color:var(--pritx);font-weight:500}
+.it .ln{margin:10px 0 14px;font-size:15px}
+.it .ln span{color:var(--mute)}
+.search,.chip{border-radius:99px}
+.search{box-shadow:0 6px 18px #0b3f7a12}
+.kpi,.tile{box-shadow:0 10px 28px #0b3f7a14}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:24px;box-shadow:0 10px 30px #0b3f7a33;padding:6px 8px;max-width:640px;margin:auto}
+.fab{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:99px;background:linear-gradient(135deg,#1a6ad8,#0f4ea8)}
 </style>
 </head>
 <body>
-<header><div class="bar"><div><h1 id="title">Team-Pool</h1><p id="subt"></p></div><button class="ib" id="reload" aria-label="Aktualisieren"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div></header>
+<header><div class="bar"><div><h1 id="title">Team-Pool</h1><p id="subt"></p></div><button class="ib" id="reload" aria-label="Aktualisieren"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div><div id="hx" class="bar"></div></header>
 <main id="app"><p class="note">Lade…</p></main>
 <button class="fab" id="add" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="addl">Neu</span></button>
 <nav id="nav" hidden></nav>
@@ -160,7 +201,7 @@ const P={car:'<path d="M5 17H3v-5l2.5-5h13L21 12v5h-2M5 17a2 2 0 1 0 4 0M5 17a2 
 const ic=(k,c='')=>'<svg class="i '+c+'" viewBox="0 0 24 24">'+P[k]+'</svg>';
 const VIEWS={fuhrpark:{t:'Fuhrpark',col:'fahrzeuge',i:'car',n:'Fahrzeug'},boxen:{t:'Breakoutboxen',col:'boxen',i:'box',n:'Box',one:'Breakoutbox'},werkzeuge:{t:'Werkzeuge',col:'werkzeuge',i:'tool',n:'Werkzeug',one:'Werkzeug'}};
 const S={fahrzeuge:[],boxen:[],werkzeuge:[]};
-let tireFilter='',me=null,mode='load',stale=false,filter='',huFilter='',stFilter='',sortBy='name';
+let hx='',tireFilter='',me=null,mode='load',stale=false,filter='',huFilter='',stFilter='',sortBy='name';
 
 /* Schnittstelle zur Datenablage (store.js) */
 const Pool=window.Pool={store:null,update(o){if('me' in o)me=o.me;if(o.data)Object.assign(S,o.data);if('mode' in o)mode=o.mode;if('stale' in o)stale=o.stale;if(mode==='login'&&location.hash)location.hash='';render()}};
@@ -189,6 +230,8 @@ function render(){
     if(stale)h+='<div class="warn">Daten konnten gerade nicht geladen werden und sind evtl. nicht aktuell.</div>';
     h+=r==='home'?home():r==='fuhrpark'?fleet():items(r);
   }
+  if(!(r==='fuhrpark'&&(mode==='db'||mode==='demo')))hx='';
+  if($('#hx').innerHTML!==hx)$('#hx').innerHTML=hx;
   const f=document.activeElement&&document.activeElement.id==='q';
   $('#app').innerHTML=h;
   if(f){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -218,9 +261,11 @@ const match=(o,keys)=>{const q=filter.trim().toLowerCase();return !q||keys.some(
 function fleet(){
   const all=S.fahrzeuge.map(v=>({v,s:huState(v)})),n=c=>all.filter(x=>x.s.c===c).length,ord={over:0,soon:1,ok:2};
   const list=all.filter(x=>(!huFilter||x.s.c===huFilter)&&(!tireFilter||x.v.reifen===tireFilter)&&match(x.v,['kennz','kurz','intern','kraft','tags','reifen'])).sort((a,b)=>ord[a.s.c]-ord[b.s.c]||String(a.v.hu).localeCompare(String(b.v.hu)));
-  const sb=(k,num,l,col)=>'<button data-hf="'+k+'" aria-pressed="'+(huFilter===k)+'"><b'+(col?' style="color:'+col+'"':'')+'>'+num+'</b><span>'+l+'</span></button>';
-  return '<div class="stats">'+sb('',all.length,'Alle')+sb('soon',n('soon'),'Bald fällig','var(--ambtx)')+sb('over',n('over'),'Überfällig','var(--redtx)')+'</div>'+searchBox('Kennzeichen, Fahrzeug, Merkmal')+'<div class="chips">'+[['','Alle Reifen'],...TIRES.map(t=>[t,t+'reifen ('+S.fahrzeuge.filter(v=>v.reifen===t).length+')'])].map(([k,l])=>'<button class="chip" data-tf="'+k+'" aria-pressed="'+(tireFilter===k)+'">'+e(l)+'</button>').join('')+'</div>'+
-  '<div class="list">'+(list.map(({v,s})=>'<article class="card veh"><div class="top"><div class="plate"><i>D</i><span>'+e(v.kennz)+'</span></div><button class="more" data-edit="'+e(v.id)+'" aria-label="Bearbeiten">'+ic('dots')+'</button></div><h3>'+e(v.kurz||'–')+'<small>'+e(v.intern)+'</small></h3><div class="tags">'+(v.kraft?'<span class="tag '+e(v.kraft)+'">'+e(v.kraft)+'</span>':'')+cleanTags(v.tags).map(t=>'<span class="tag">'+e(t)+'</span>').join('')+tireBtn(v)+'</div><div class="foot"><div class="d">'+s.w+'<b class="'+s.c+'">'+de(v.hu)+'</b></div>'+(s.c!=='ok'?'<button class="btn '+(s.c==='over'?'b-red':'b-amb')+'" data-hu="'+e(v.id)+'">'+ic('check')+'HU erledigt</button>':'<span class="st ok">HU ok</span>')+'</div></article>').join('')||'<p class="empty">'+(S.fahrzeuge.length?'Nichts gefunden.':'Noch keine Fahrzeuge. Tippe unten auf „Fahrzeug“.')+'</p>')+'</div>';
+  const sb=(k,num,l)=>'<button class="'+k+'" data-hf="'+k+'" aria-pressed="'+(huFilter===k)+'"><b>'+num+'</b><span>'+l+'</span></button>';
+  hx='<div class="stats">'+sb('',all.length,'Fahrzeuge')+sb('soon',n('soon'),'HU bald fällig')+sb('over',n('over'),'HU überfällig')+'</div>';
+  const pl={over:'HU überfällig',soon:'HU bald fällig',ok:'HU ok'},pre={over:'seit ',soon:'bis ',ok:'bis '};
+  return searchBox('Kennzeichen, Fahrzeug, Merkmal')+'<div class="chips">'+[['','Alle Reifen'],...TIRES.map(t=>[t,t+'reifen ('+S.fahrzeuge.filter(v=>v.reifen===t).length+')'])].map(([k,l])=>'<button class="chip" data-tf="'+k+'" aria-pressed="'+(tireFilter===k)+'">'+e(l)+'</button>').join('')+'</div>'+
+  '<div class="list">'+(list.map(({v,s})=>'<article class="card veh sx g-'+s.c+'"><div class="r1"><div class="plate"><i>D</i><span>'+e(v.kennz)+'</span></div><div class="sp"><span class="pill '+s.c+'">'+(v.hu?pl[s.c]:'HU offen')+'</span><small class="d-'+s.c+'">'+(v.hu?pre[s.c]+de(v.hu):'kein Datum')+'</small></div></div><div class="code"><b>'+e(v.kurz||'–')+'</b><small>'+e(v.intern)+'</small><button class="more" data-edit="'+e(v.id)+'" aria-label="Bearbeiten">'+ic('dots')+'</button></div><div class="r3"><div class="tags">'+(v.kraft?'<span class="tag '+e(v.kraft)+'">'+e(v.kraft)+'</span>':'')+cleanTags(v.tags).map(t=>'<span class="tag">'+e(t)+'</span>').join('')+tireBtn(v)+'</div>'+(s.c!=='ok'?'<button class="btn hu '+s.c+'" data-hu="'+e(v.id)+'">'+ic('check')+'HU erledigt</button>':'')+'</div></article>').join('')||'<p class="empty">'+(S.fahrzeuge.length?'Nichts gefunden.':'Noch keine Fahrzeuge. Tippe unten auf „Fahrzeug“.')+'</p>')+'</div>';
 }
 function items(r){
   const V=VIEWS[r],src=S[V.col];
@@ -229,9 +274,9 @@ function items(r){
   a.sort(sortBy==='seit'?(x,y)=>(x.status==='weg'?0:1)-(y.status==='weg'?0:1)||String(x.seit).localeCompare(String(y.seit))||byName(x,y):byName);
   const ch=(k,l)=>'<button class="chip" data-sf="'+k+'" aria-pressed="'+(stFilter===k)+'">'+l+'</button>';
   return searchBox('Gegenstand, Person oder Projekt')+'<div class="chips">'+ch('','Alle')+ch('frei','Verfügbar')+ch('weg','Ausgeliehen')+'<button class="chip" data-sort="1" aria-pressed="false">Sortierung: '+(sortBy==='seit'?'Ausleihdatum':'A–Z')+'</button></div><div class="list">'+
-  (a.map(x=>{const weg=x.status==='weg';return '<article class="card it"><div class="head"><span class="av'+(weg?' weg':'')+'">'+ic(V.i)+'</span><div style="flex:1"><h3>'+e(x.name)+'</h3>'+(x.info?'<p class="sub">'+e(x.info)+'</p>':'')+'</div><button class="more" data-edit="'+e(x.id)+'" aria-label="Bearbeiten">'+ic('dots')+'</button></div>'+
-  (weg?'<div class="who"><span class="ini">'+e(initials(x.person))+'</span><div><b>'+e(x.person||'–')+'</b><span>Projekt '+e(x.projekt||'–')+' · seit '+de(x.seit)+'</span></div><span class="st weg" style="margin-left:auto">Ausgeliehen</span></div><button class="btn b-out wide" data-ret="'+e(x.id)+'">'+ic('ret')+'Zurückgeben</button>'
-  :'<p class="last"><span class="st frei">Verfügbar</span>'+(x.zuletzt?'&nbsp; Zuletzt bei '+e(x.zuletzt):'')+'</p><button class="btn b-pri wide" data-book="'+e(x.id)+'">Buchen</button>')+'</article>'}).join('')||'<p class="empty">'+(src.length?'Nichts gefunden.':'Noch nichts angelegt. Tippe unten auf „'+V.n+'“.')+'</p>')+'</div>';
+  (a.map(x=>{const weg=x.status==='weg';return '<article class="card it sx g-'+(weg?'weg':'frei')+'"><div class="r1"><h3>'+e(x.name)+'</h3><div class="sp"><span class="pill '+(weg?'weg':'frei')+'">'+(weg?'Ausgeliehen':'Verfügbar')+'</span></div></div>'+(x.info?'<p class="sub">'+e(x.info)+'</p>':'')+
+  (weg?'<p class="ln">Projekt: <b>'+e(x.projekt||'–')+'</b><br>'+e(x.person||'–')+' <span>· seit '+de(x.seit)+'</span></p><button class="btn b-out wide" data-ret="'+e(x.id)+'">'+ic('ret')+'Zurückgeben</button>'
+  :'<p class="ln"><span>'+(x.zuletzt?'Zuletzt bei: '+e(x.zuletzt):'Noch nicht ausgeliehen')+'</span></p><button class="btn b-pri wide" data-book="'+e(x.id)+'">Buchen</button>')+'<button class="link" style="display:block;margin:4px auto -8px;font-size:14px" data-edit="'+e(x.id)+'">Bearbeiten</button></article>'}).join('')||'<p class="empty">'+(src.length?'Nichts gefunden.':'Noch nichts angelegt. Tippe unten auf „'+V.n+'“.')+'</p>')+'</div>';
 }
 function login(){return '<form class="card" id="login" style="display:grid;gap:14px"><h2 style="margin:0;font:800 24px var(--hd)">Willkommen</h2><p style="margin:0;color:var(--mute)">Melde dich mit dem Team-Login an.</p>'+fld('email','E-Mail','','email','required autocomplete="username"')+fld('pw','Passwort','','password','required autocomplete="current-password"')+'<p id="lerr" style="color:var(--redtx);margin:0;font-weight:600"></p><button class="btn b-pri">Anmelden</button></form>'}
 
