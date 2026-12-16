@@ -315,7 +315,7 @@ const searchBox=ph=>'<div class="search">'+ic('search')+'<input id="q" type="sea
 const match=(o,keys)=>{const q=filter.trim().toLowerCase();return !q||keys.some(k=>[].concat(o[k]??'').join(' ').toLowerCase().includes(q))};
 function fleet(){
   const all=S.fahrzeuge.map(v=>({v,s:huState(v)})),n=c=>all.filter(x=>x.s.c===c).length,ord={over:0,soon:1,ok:2};
-  const list=all.filter(x=>(!huFilter||x.s.c===huFilter)&&(!tireFilter||x.v.reifen===tireFilter)&&match(x.v,['kennz','kurz','intern','kraft','tags','reifen','notiz'])).sort((a,b)=>ord[a.s.c]-ord[b.s.c]||String(a.v.hu).localeCompare(String(b.v.hu)));
+  const list=all.filter(x=>(!huFilter||x.s.c===huFilter)&&(!tireFilter||x.v.reifen===tireFilter)&&match(x.v,['kennz','kurz','intern','kraft','tags','reifen','notiz'])).sort((a,b)=>ord[a.s.c]-ord[b.s.c]||String(a.v.hu).localeCompare(String(b.v.hu))||String(a.v.kennz).localeCompare(String(b.v.kennz),'de',{numeric:true})||String(a.v.id).localeCompare(String(b.v.id)));
   const sb=(k,num,l)=>'<button class="'+k+'" data-hf="'+k+'" aria-pressed="'+(huFilter===k)+'"><b>'+num+'</b><span>'+l+'</span></button>';
   hx='<div class="stats">'+sb('',all.length,'Fahrzeuge')+sb('soon',n('soon'),'HU bald fällig')+sb('over',n('over'),'HU überfällig')+'</div>';
   const pl={over:'HU überfällig',soon:'HU bald fällig',ok:'HU ok'},pre={over:'seit ',soon:'bis ',ok:'bis '};
