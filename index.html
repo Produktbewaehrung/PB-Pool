@@ -374,7 +374,7 @@ function retDialog(col,x){openDlg('<h2>Zurückgeben?</h2><p>'+e(x.name)+' war be
 
 /* QR-Codes */
 const BASE=location.origin+location.pathname;
-const qrText=x=>x.qr||BASE+'#q-'+x.id;
+const qrText=x=>x.qr||'PB-'+x.id;
 const lib=(src,g)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen.'));document.head.append(sc)});
 const qrSvg=async(t,cell,lvl)=>{await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js','qrcode');const q=qrcode(0,lvl||'M');q.addData(t);q.make();return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true})};
 let scanStop=null;
@@ -388,7 +388,7 @@ function scan(title){return new Promise(async(res)=>{
   const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
   const tick=()=>{if(done)return;if(v.readyState>=2){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;g.drawImage(v,0,0,w,h);const r=jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data){navigator.vibrate&&navigator.vibrate(60);const val=r.data;end(val);return}}raf=requestAnimationFrame(tick)};tick();
 })}
-const idFromCode=code=>{const m=String(code).match(/#q-([A-Za-z0-9-]+)/);return m?m[1]:null};
+const idFromCode=code=>{const c=String(code).trim(),m=c.match(/#q-([A-Za-z0-9-]+)/)||c.match(/^PB-([A-Za-z0-9-]+)$/);return m?m[1]:null};
 async function scanFind(){
   const code=await scan('QR-Code scannen');if(!code)return;
   const id=idFromCode(code),hit=findItem(x=>id?x.id===id:x.qr===code);
@@ -399,7 +399,7 @@ async function scanFind(){
    async fd=>{const[c,i]=fd.t.split('|');const x=S[c].find(o=>o.id===i);await save(c,i,{...clean(x),qr:code},'QR-Code zugeordnet');showItem({col:c,x})});
 }
 async function showQr(col,x){
-  openDlg('<h2>'+e(x.name)+'</h2><div class="qrbig" id="qrb"><p class="note">Lade…</p></div><p style="color:var(--mute);font-size:14px;text-align:center">'+(x.qr?'Eigener Aufkleber ist zugeordnet. Dieser Code funktioniert ebenfalls.':'Mit der Handy-Kamera scannen, dann öffnet sich dieser Gegenstand direkt in der App.')+'</p><button type="button" class="btn b-pri" data-printone="'+e(x.id)+'">Etikett drucken</button><div class="acts" style="grid-template-columns:1fr"><button class="btn b-soft" value="x">Schließen</button></div>');
+  openDlg('<h2>'+e(x.name)+'</h2><div class="qrbig" id="qrb"><p class="note">Lade…</p></div><p style="color:var(--mute);font-size:14px;text-align:center">'+(x.qr?'Eigener Aufkleber ist zugeordnet. Dieser Code funktioniert ebenfalls.':'Mit dem Scanner oben in der App scannen, dann öffnet sich dieser Gegenstand direkt.')+'</p><button type="button" class="btn b-pri" data-printone="'+e(x.id)+'">Etikett drucken</button><div class="acts" style="grid-template-columns:1fr"><button class="btn b-soft" value="x">Schließen</button></div>');
   try{$('#qrb').innerHTML=await qrSvg(qrText(x),6)}catch(err){$('#qrb').textContent=err.message}
 }
 async function printLabels(list,col){
