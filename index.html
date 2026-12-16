@@ -410,8 +410,9 @@ async function printLabels(list,col){
 
 async function exportXlsx(list,col){
   try{await lib('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
-   const rows=list.map(x=>({Name:x.name,QR:qrText(x),Lagerort:x.lagerort||'',Text:'Produktbewährung'}));
-   const ws=XLSX.utils.json_to_sheet(rows,{header:['Name','QR','Lagerort','Text']});ws['!cols']=[{wch:30},{wch:60},{wch:20},{wch:20}];
+   const k=col==='boxen'?'Breakoutbox':'Werkzeug';
+   const rows=list.map(x=>{const n=String(x.name||'').trim(),m=n.match(/^(.*?)\s*(\d+)$/);return{[k]:m&&m[1]?m[1]:n,Zahl:m&&m[1]?Number(m[2]):'','QR-Code':qrText(x),'Produktbewährung':'Produktbewährung'}});
+   const ws=XLSX.utils.json_to_sheet(rows,{header:[k,'Zahl','QR-Code','Produktbewährung']});ws['!cols']=[{wch:24},{wch:8},{wch:30},{wch:20}];
    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,col==='boxen'?'Boxen':'Werkzeuge');
    XLSX.writeFile(wb,'dymo-'+col+'.xlsx');toast('Excel-Datei erstellt')}catch(err){fail(err)}
 }
