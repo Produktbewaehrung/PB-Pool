@@ -215,7 +215,7 @@ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:
 @media print{html,body{margin:0;padding:0;background:#fff}body>*:not(#print){display:none!important}#print{display:block!important}
 .lab{width:25mm;height:25mm;box-sizing:border-box;padding:1.2mm 1.5mm 1mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;break-after:page;page-break-after:always;color:#000;font-family:Inter,Arial,sans-serif}
 .lab:last-child{break-after:auto;page-break-after:auto}
-.lab .lq{width:15.5mm;height:15.5mm;flex:none}.lab .lq svg{width:100%;height:100%;display:block}
+.lab .lq{width:14mm;height:14mm;flex:none}.lab i{font-style:normal;font-size:4.5pt;line-height:1.1;font-weight:600;letter-spacing:.02em;white-space:nowrap;flex:none}.lab .lq svg{width:100%;height:100%;display:block}
 .lab b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;font-size:6pt;line-height:1.15;font-weight:700;text-align:center;white-space:normal;overflow-wrap:anywhere;overflow:hidden}}
 </style>
 </head>
@@ -403,15 +403,15 @@ async function showQr(col,x){
   try{$('#qrb').innerHTML=await qrSvg(qrText(x),6)}catch(err){$('#qrb').textContent=err.message}
 }
 async function printLabels(list,col){
-  try{const parts=await Promise.all(list.map(async x=>'<div class="lab"><div class="lq">'+await qrSvg(qrText(x),4,'L')+'</div><b>'+e(x.name)+'</b></div>'));
+  try{const parts=await Promise.all(list.map(async x=>'<div class="lab"><i>Produktbewährung</i><div class="lq">'+await qrSvg(qrText(x),4,'L')+'</div><b>'+e(x.name)+'</b></div>'));
    let p=$('#print');if(!p){p=document.createElement('div');p.id='print';document.body.append(p)}p.innerHTML=parts.join('');
    if($('#dlg').open)$('#dlg').close();setTimeout(()=>window.print(),300)}catch(err){fail(err)}
 }
 
 async function exportXlsx(list,col){
   try{await lib('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
-   const rows=list.map(x=>({Name:x.name,QR:qrText(x),Lagerort:x.lagerort||''}));
-   const ws=XLSX.utils.json_to_sheet(rows,{header:['Name','QR','Lagerort']});ws['!cols']=[{wch:30},{wch:60},{wch:20}];
+   const rows=list.map(x=>({Name:x.name,QR:qrText(x),Lagerort:x.lagerort||'',Text:'Produktbewährung'}));
+   const ws=XLSX.utils.json_to_sheet(rows,{header:['Name','QR','Lagerort','Text']});ws['!cols']=[{wch:30},{wch:60},{wch:20},{wch:20}];
    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,col==='boxen'?'Boxen':'Werkzeuge');
    XLSX.writeFile(wb,'dymo-'+col+'.xlsx');toast('Excel-Datei erstellt')}catch(err){fail(err)}
 }
