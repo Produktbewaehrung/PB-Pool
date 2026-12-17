@@ -7,10 +7,10 @@
   const TABLE=col=>col==='fahrzeuge'?'fahrzeuge':'geraete';
   const now=()=>new Date().toISOString();
   const veh=r=>({id:r.id,kennz:r.kennz,kurz:r.kurz||'',intern:r.intern||'',kraft:r.kraft||'',tags:r.tags||[],reifen:r.reifen||'',hu:r.hu||'',huErledigt:r.hu_erledigt||'',notiz:r.notiz||'',zusatz:r.zusatz||''});
-  const item=r=>({id:r.id,name:r.name,info:r.info||'',status:r.status,projekt:r.projekt||'',person:r.person||'',seit:r.seit||'',zuletzt:r.zuletzt||'',merkmale:r.merkmale||[],qr:r.qr||'',lagerort:r.lagerort||''});
+  const item=r=>({id:r.id,name:r.name,info:r.info||'',status:r.status,projekt:r.projekt||'',person:r.person||'',seit:r.seit||'',zuletzt:r.zuletzt||'',merkmale:r.merkmale||[],qr:r.qr||'',lagerort:r.lagerort||'',bis:r.bis||'',ausleihNotiz:r.ausleih_notiz||''});
   function row(col,id,o){
     if(col==='fahrzeuge')return{id,kennz:o.kennz,kurz:o.kurz||'',intern:o.intern||'',kraft:o.kraft||'',tags:o.tags||[],reifen:o.reifen||'',hu:o.hu||null,hu_erledigt:o.huErledigt||null,notiz:o.notiz||'',zusatz:o.zusatz||'',updated_at:now()};
-    return{id,art:ART[col],name:o.name,info:o.info||'',status:o.status||'frei',projekt:o.projekt||null,person:o.person||null,seit:o.seit||null,zuletzt:o.zuletzt||null,merkmale:o.merkmale||[],qr:o.qr||null,lagerort:o.lagerort||null,updated_at:now()};
+    return{id,art:ART[col],name:o.name,info:o.info||'',status:o.status||'frei',projekt:o.projekt||null,person:o.person||null,seit:o.seit||null,zuletzt:o.zuletzt||null,merkmale:o.merkmale||[],qr:o.qr||null,lagerort:o.lagerort||null,bis:o.bis||null,ausleih_notiz:o.ausleihNotiz||null,updated_at:now()};
   }
   async function fresh(){let{data:{session}}=await sb.auth.getSession();if(!session||session.expires_at*1000<Date.now()+60000){const r=await sb.auth.refreshSession();session=r.data.session}if(!session){sb.auth.signOut()}return session}
   const ok=({error})=>{if(error)throw new Error(error.code==='23505'?'Dieser QR-Code ist schon einem anderen Gegenstand zugeordnet.':'Speichern hat nicht geklappt: '+error.message)};
@@ -30,8 +30,8 @@
     async save(col,id,o){ok(await sb.from(TABLE(col)).upsert(row(col,id,o)));await load(TABLE(col))},
     async del(col,id){ok(await sb.from(TABLE(col)).delete().eq('id',id));await load(TABLE(col))},
     async book(col,id,f){
-      const{data,error}=await sb.from('geraete').update({status:'weg',person:f.person,projekt:f.projekt,seit:f.seit,updated_at:now()}).eq('id',id).eq('status','frei').select();
-      if(error)throw new Error('Buchen hat nicht geklappt: '+error.message);
+      const{data,error}=await sb.from('geraete').update({status:'weg',person:f.person,projekt:f.projekt,seit:f.seit,bis:f.bis||null,ausleih_notiz:f.notiz||null,updated_at:now()}).eq('id',id).eq('status','frei').select();
+      if(error)throw new Error('Ausleihen hat nicht geklappt: '+error.message);
       await load('geraete');return data.length?'ok':'taken';
     },
     async login(email,password){const{error}=await sb.auth.signInWithPassword({email,password});return error||null},
