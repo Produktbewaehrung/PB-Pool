@@ -15,6 +15,16 @@
   async function fresh(){let{data:{session}}=await sb.auth.getSession();if(!session||session.expires_at*1000<Date.now()+60000){const r=await sb.auth.refreshSession();session=r.data.session}if(!session){sb.auth.signOut()}return session}
   const ok=({error})=>{if(error)throw new Error(error.code==='23505'?'Dieser QR-Code ist schon einem anderen Gegenstand zugeordnet.':'Speichern hat nicht geklappt: '+error.message)};
   const lend=r=>({id:r.id,code:r.code,name:r.name,person:r.person||'',abteilung:r.abteilung||'',seit:r.seit||'',bis:r.bis||'',notiz:r.notiz||'',zurueck:r.zurueck||'',zurueckVon:r.zurueck_von||''});
+  const rs=r=>({id:r.id,nr:r.nr,name:'Radsatz '+r.nr,fabrikat:r.fabrikat||'',dimVa:r.dim_va||'',dimHa:r.dim_ha||'',dot:r.dot||'',felgeVa:r.felge_va||'',felgeHa:r.felge_ha||'',abteilung:r.abteilung||'',lagerort:r.lagerort||'',notiz:r.notiz||'',profil:r.profil==null?'':Number(r.profil),gepruefAm:r.geprueft_am||'',kmGeprueft:r.km_geprueft||0,qr:r.qr||''});
+  const rsRow=(id,o)=>({id,nr:o.nr,fabrikat:o.fabrikat||'',dim_va:o.dimVa||'',dim_ha:o.dimHa||'',dot:o.dot||'',felge_va:o.felgeVa||'',felge_ha:o.felgeHa||'',abteilung:o.abteilung||'',lagerort:o.lagerort||'',notiz:o.notiz||'',profil:o.profil===''||o.profil==null?null:Number(o.profil),geprueft_am:o.gepruefAm||null,km_geprueft:Math.round(o.kmGeprueft||0),qr:o.qr||null,updated_at:now()});
+  const ein=r=>({id:r.id,rs:r.radsatz_id,kunde:r.kunde||'',fahrzeugId:r.fahrzeug_id||'',kmMont:r.km_mont??'',datumMont:r.datum_mont||'',kmDemont:r.km_demont??'',datumDemont:r.datum_demont||'',beurteilung:r.beurteilung||'',notiz:r.notiz||''});
+  const einRow=(id,o)=>({id,radsatz_id:o.rs,kunde:o.kunde||'',fahrzeug_id:o.fahrzeugId||null,km_mont:o.kmMont===''||o.kmMont==null?null:Math.round(o.kmMont),datum_mont:o.datumMont||null,km_demont:o.kmDemont===''||o.kmDemont==null?null:Math.round(o.kmDemont),datum_demont:o.datumDemont||null,beurteilung:o.beurteilung||'',notiz:o.notiz||'',updated_at:now()});
+  const rsErr=error=>new Error(/relation|does not exist|schema cache/i.test(error.message)?'Die Testradsätze sind in der Datenbank noch nicht eingerichtet.':error.code==='23505'?(/qr/.test(error.message)?'Dieser QR-Code ist schon einem anderen Gegenstand zugeordnet.':/offen/.test(error.message)?'Dieser Radsatz ist schon montiert. Bitte erst demontieren.':'Diese Radsatz-Nummer gibt es schon.'):'Speichern hat nicht geklappt: '+error.message);
+  async function loadRs(){
+    const[a,b]=await Promise.all([sb.from('radsaetze').select('*').limit(5000),sb.from('radsatz_einsaetze').select('*').order('datum_mont').limit(20000)]);
+    if(a.error||b.error){Pool.update({data:{reifen:[],einsaetze:[],reifenFehlt:/relation|does not exist|schema cache/i.test((a.error||b.error).message)}});return}
+    Pool.update({data:{reifen:a.data.map(rs),einsaetze:b.data.map(ein),reifenFehlt:false}});
+  }
   async function loadBm(){
     const{data,error}=await sb.from('betriebsmittel').select('id,name').order('id').limit(5000);
     if(!error)Pool.update({data:{betriebsmittel:data.map(r=>({code:r.id,name:r.name}))}});
@@ -26,20 +36,21 @@
   async function load(t){
     if(t==='betriebsmittel')return loadBm();
     if(t==='verleihungen')return loadLend();
+    if(t==='radsaetze')return loadRs();
     const{data,error}=await sb.from(t).select('*');
     if(error){Pool.update({stale:true});return}
     if(t==='merkmale'){Pool.update({data:{merkmale:data}});return}
     Pool.update({mode:'db',stale:false,data:t==='fahrzeuge'?{fahrzeuge:data.map(veh)}:{boxen:data.filter(r=>r.art==='box').map(item),werkzeuge:data.filter(r=>r.art==='werkzeug').map(item)}});
   }
-  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete'),load('merkmale'),loadBm(),loadLend()])};
+  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete'),load('merkmale'),loadBm(),loadLend(),loadRs()])};
   let chan=null;
   function live(on){
     if(chan){sb.removeChannel(chan);chan=null}
-    if(on)chan=sb.channel('pool').on('postgres_changes',{event:'*',schema:'public',table:'fahrzeuge'},()=>load('fahrzeuge')).on('postgres_changes',{event:'*',schema:'public',table:'geraete'},()=>load('geraete')).on('postgres_changes',{event:'*',schema:'public',table:'merkmale'},()=>load('merkmale')).on('postgres_changes',{event:'*',schema:'public',table:'verleihungen'},()=>loadLend()).on('postgres_changes',{event:'*',schema:'public',table:'betriebsmittel'},()=>loadBm()).subscribe();
+    if(on)chan=sb.channel('pool').on('postgres_changes',{event:'*',schema:'public',table:'fahrzeuge'},()=>load('fahrzeuge')).on('postgres_changes',{event:'*',schema:'public',table:'geraete'},()=>load('geraete')).on('postgres_changes',{event:'*',schema:'public',table:'merkmale'},()=>load('merkmale')).on('postgres_changes',{event:'*',schema:'public',table:'verleihungen'},()=>loadLend()).on('postgres_changes',{event:'*',schema:'public',table:'betriebsmittel'},()=>loadBm()).on('postgres_changes',{event:'*',schema:'public',table:'radsaetze'},()=>loadRs()).on('postgres_changes',{event:'*',schema:'public',table:'radsatz_einsaetze'},()=>loadRs()).subscribe();
   }
   Pool.store={
-    async save(col,id,o){ok(await sb.from(TABLE(col)).upsert(row(col,id,o)));await load(TABLE(col))},
-    async del(col,id){ok(await sb.from(TABLE(col)).delete().eq('id',id));await load(TABLE(col))},
+    async save(col,id,o){if(col==='reifen'){const{error}=await sb.from('radsaetze').upsert(rsRow(id,o));if(error)throw rsErr(error);return loadRs()}ok(await sb.from(TABLE(col)).upsert(row(col,id,o)));await load(TABLE(col))},
+    async del(col,id){if(col==='reifen'){const{error}=await sb.from('radsaetze').delete().eq('id',id);if(error)throw rsErr(error);return loadRs()}ok(await sb.from(TABLE(col)).delete().eq('id',id));await load(TABLE(col))},
     async book(col,id,f){
       const{data,error}=await sb.from('geraete').update({status:'weg',person:f.person,projekt:f.projekt||null,abteilung:f.abteilung||null,seit:f.seit,bis:f.bis||null,ausleih_notiz:f.notiz||null,updated_at:now()}).eq('id',id).eq('status','frei').select();
       if(error)throw new Error('Speichern hat nicht geklappt: '+error.message);
@@ -51,6 +62,8 @@
       if(error)throw new Error(/relation|does not exist|schema cache/i.test(error.message)?'Die Verleihungen sind in der Datenbank noch nicht eingerichtet.':'Speichern hat nicht geklappt: '+error.message);
       await loadLend();return 'ok';
     },
+    async saveEinsatz(id,o){const{error}=await sb.from('radsatz_einsaetze').upsert(einRow(id,o));if(error)throw rsErr(error);await loadRs()},
+    async delEinsatz(id){const{error}=await sb.from('radsatz_einsaetze').delete().eq('id',id);if(error)throw rsErr(error);await loadRs()},
     async giveBack(id,wer,datum){ok(await sb.from('verleihungen').update({zurueck:datum,zurueck_von:wer||null,updated_at:now()}).eq('id',id).is('zurueck',null));await loadLend()},
     async delLend(id){ok(await sb.from('verleihungen').delete().eq('id',id));await loadLend()},
     async lendHistory(code){if(!await fresh())return [];const{data,error}=await sb.from('verleihungen').select('*').eq('code',code).order('seit',{ascending:false}).limit(200);if(error)throw new Error('Verlauf konnte nicht geladen werden: '+error.message);return data.map(lend)},
@@ -85,7 +98,7 @@
   sb.auth.onAuthStateChange((ev,session)=>{
     const uid=session?.user?.id||null;if(uid===current)return;current=uid;
     if(uid){setMe(session.user);Pool.update({mode:'load'});setTimeout(()=>{loadAll();live(true)},0)}
-    else{live(false);Pool.update({me:null,mode:'login',data:{fahrzeuge:[],boxen:[],werkzeuge:[],betriebsmittel:[],verleihungen:[]}})}
+    else{live(false);Pool.update({me:null,mode:'login',data:{fahrzeuge:[],boxen:[],werkzeuge:[],betriebsmittel:[],verleihungen:[],reifen:[],einsaetze:[]}})}
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current)loadAll()});
 })();
