@@ -109,7 +109,7 @@ main{max-width:680px;margin:-44px auto 0;padding:0 16px calc(120px + env(safe-ar
 .loan{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .loan:last-child{border:0}.loan div{flex:1}.loan b{display:block;font-size:15px}.loan span{font-size:13px;color:var(--mute)}
 
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:light-dark(#ffffffeb,#0d1628eb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:light-dark(#ffffffeb,#0d1628eb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav a{display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:14px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
 nav a[aria-current=page]{color:var(--pritx)}
 nav a[aria-current=page] svg{background:var(--pri2);border-radius:99px;width:52px;padding:3px 14px;height:28px}
@@ -230,6 +230,7 @@ nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:
 <main id="app"><p class="note">Lade…</p></main>
 <button class="fab" id="add" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="addl">Neu</span></button>
 <nav id="nav" hidden></nav>
+<input type="file" id="bmfile" accept=".csv,text/csv" hidden>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <script>
 {
@@ -242,12 +243,17 @@ const parse=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y?new D
 const de=s=>{const d=parse(s);return d?pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear():'–'};
 const addMonths=(s,n)=>{const d=parse(s)||new Date();d.setMonth(d.getMonth()+n);return iso(d)};
 const SOON_DAYS=60, HU_MONTHS=24;
-const P={note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>',car:'<path d="M5 17H3v-5l2.5-5h13L21 12v5h-2M5 17a2 2 0 1 0 4 0M5 17a2 2 0 1 1 4 0M15 17a2 2 0 1 0 4 0M15 17a2 2 0 1 1 4 0M9 17h6M3 12h18"/>',box:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 6V4h8v2M7 11h2M11 11h2M15 11h2M7 15h10"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7a4 4 0 0 1-2-2z"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',check:'<path d="M5 12l5 5 9-10"/>',snow:'<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',year:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M18 18h2v2"/>',ret:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>'};
+const P={note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>',car:'<path d="M5 17H3v-5l2.5-5h13L21 12v5h-2M5 17a2 2 0 1 0 4 0M5 17a2 2 0 1 1 4 0M15 17a2 2 0 1 0 4 0M15 17a2 2 0 1 1 4 0M9 17h6M3 12h18"/>',box:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 6V4h8v2M7 11h2M11 11h2M15 11h2M7 15h10"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7a4 4 0 0 1-2-2z"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',check:'<path d="M5 12l5 5 9-10"/>',snow:'<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',year:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',face:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M18 18h2v2"/>',ret:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',lend:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',up:'<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>'};
 const ic=(k,c='')=>'<svg class="i '+c+'" viewBox="0 0 24 24">'+P[k]+'</svg>';
-const APP_VERSION='17.12.2026 b';
+const APP_VERSION='17.12.2026 c';
 const overdue=x=>x.status==='weg'&&!!x.bis&&parse(x.bis)<parse(today());
-const VIEWS={fuhrpark:{t:'Fuhrpark',col:'fahrzeuge',i:'car',n:'Fahrzeug'},boxen:{t:'Breakoutboxen',col:'boxen',i:'box',n:'Box',one:'Breakoutbox'},werkzeuge:{t:'Werkzeuge',col:'werkzeuge',i:'tool',n:'Werkzeug',one:'Werkzeug'}};
-const S={fahrzeuge:[],boxen:[],werkzeuge:[],merkmale:[]};
+const VIEWS={fuhrpark:{t:'Fuhrpark',col:'fahrzeuge',i:'car',n:'Fahrzeug'},boxen:{t:'Breakoutboxen',col:'boxen',i:'box',n:'Box',one:'Breakoutbox'},werkzeuge:{t:'Werkzeuge',col:'werkzeuge',i:'tool',n:'Werkzeug',one:'Werkzeug'},verleih:{t:'Verleihungen',i:'lend',n:'Verleihen'}};
+const S={fahrzeuge:[],boxen:[],werkzeuge:[],merkmale:[],betriebsmittel:[],verleihungen:[]};
+let lendFilter='offen';
+const lendOver=l=>!l.zurueck&&!!l.bis&&parse(l.bis)<parse(today());
+const openLends=()=>S.verleihungen.filter(l=>!l.zurueck);
+const bmName=c=>(S.betriebsmittel.find(b=>b.code===c)||{}).name||'';
+const isBm=c=>/^PBW-\d+$/i.test(String(c).trim());
 const ART={boxen:'box',werkzeuge:'werkzeug'};
 const catalog=col=>S.merkmale.filter(m=>m.art===ART[col]).map(m=>m.name).sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));
 let fxFilter=[],lagerFilter='';
@@ -278,7 +284,7 @@ function render(){
   const app=mode==='db'||mode==='demo';
   $('#nav').hidden=!app;$('#scan').hidden=!app;$('#add').hidden=!app||!v;
   if(v)$('#addl').textContent=v.n;
-  $('#nav').innerHTML=[['','home','Start'],['fuhrpark','car','Fuhrpark'],['boxen','box','Boxen'],['werkzeuge','tool','Werkzeuge']].map(([h,i,l])=>'<a href="#'+h+'"'+((h||'home')===r?' aria-current="page"':'')+'>'+ic(i)+l+'</a>').join('');
+  $('#nav').innerHTML=[['','home','Start'],['fuhrpark','car','Fuhrpark'],['boxen','box','Boxen'],['werkzeuge','tool','Werkzeuge'],['verleih','lend','Verleih']].map(([h,i,l])=>'<a href="#'+h+'"'+((h||'home')===r?' aria-current="page"':'')+'>'+ic(i)+l+'</a>').join('');
   let h='';
   if(mode==='setup')h='<div class="card"><h3>Noch nicht eingerichtet</h3><p>In der Datei config.js fehlen die Zugangsdaten zur Datenbank.</p></div>';
   else if(mode==='login')h=login();
@@ -286,7 +292,7 @@ function render(){
   else{
     if(mode==='demo')h+='<div class="warn">Vorschau: Änderungen gelten nur bis zum Neuladen.</div>';
     if(stale)h+='<div class="warn">Daten konnten gerade nicht geladen werden und sind evtl. nicht aktuell.</div>';
-    h+=r==='home'?home():r==='fuhrpark'?fleet():items(r);
+    h+=r==='home'?home():r==='fuhrpark'?fleet():r==='verleih'?lendings():items(r);
   }
   if(!(r==='fuhrpark'&&(mode==='db'||mode==='demo')))hx='';
   if($('#hx').innerHTML!==hx)$('#hx').innerHTML=hx;
@@ -298,6 +304,7 @@ function subtitle(r){
   if(r==='home')return new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   if(mode!=='db'&&mode!=='demo')return '';
   if(r==='fuhrpark')return S.fahrzeuge.length+' Fahrzeuge';
+  if(r==='verleih'){const o=openLends(),u=o.filter(lendOver).length;return o.length+' verliehen'+(u?' · '+u+' überfällig':'')}
   const a=S[VIEWS[r].col],w=a.filter(x=>x.status==='weg').length;return (a.length-w)+' verfügbar · '+w+' ausgeliehen';
 }
 function home(){
@@ -311,6 +318,7 @@ function home(){
   tile('fuhrpark','car','Fuhrpark',S.fahrzeuge.length+' Fahrzeuge'+(over?' · '+over+' überfällig':''))+
   tile('boxen','box','Breakoutboxen',cnt('boxen'),meter('boxen'))+
   tile('werkzeuge','tool','Werkzeuge',cnt('werkzeuge'),meter('werkzeuge'))+
+  (()=>{const o=openLends(),u=o.filter(lendOver).length;return tile('verleih','lend','Verleihungen',o.length+' Betriebsmittel verliehen'+(u?' · <b style="color:var(--redtx);display:inline;font:inherit;font-weight:700">'+u+' überfällig</b>':''))})()+
   (loans.length?'<h2 class="sec">Gerade ausgeliehen</h2><div class="card" style="padding:4px 16px">'+loans.slice(0,8).map(([x,i])=>'<div class="loan"><span class="ini">'+e(initials(x.person))+'</span><div><b>'+e(x.name)+'</b><span>'+e(x.person||'–')+' · '+(x.abteilung?'Abt. '+e(x.abteilung):e(x.projekt||'–'))+' · seit '+de(x.seit)+(x.bis?(overdue(x)?' · <b style="color:var(--redtx)">überfällig seit '+de(x.bis)+'</b>':' · bis '+de(x.bis)):'')+'</span></div></div>').join('')+'</div>':'')+
   (me?'<p class="note">Angemeldet als '+e(me.name)+'<br><button class="link" data-profile="1">Profil &amp; Passwort</button><button class="link" data-backup="1">Sicherung herunterladen</button><button class="link" data-logout="1">Abmelden</button><br><small style="opacity:.6">Version '+APP_VERSION+'</small></p>':'');
 }
@@ -405,6 +413,7 @@ async function scanFind(){
   const code=await scan('QR-Code scannen');if(!code)return;
   const id=idFromCode(code),hit=findItem(x=>id?x.id===id:x.qr===code);
   if(hit){$('#dlg').close();showItem(hit);return}
+  if(isBm(code)){bmScanned(String(code).trim().toUpperCase());return}
   const free=[...S.boxen.map(x=>['boxen',x]),...S.werkzeuge.map(x=>['werkzeuge',x])].filter(([c,x])=>!x.qr).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),'de',{numeric:true}));
   if(id||!free.length){openDlg('<h2>Unbekannter QR-Code</h2><p>Dieser Code gehört zu keinem Gegenstand.</p><div class="acts" style="grid-template-columns:1fr"><button class="btn b-pri" value="x">OK</button></div>');return}
   openDlg('<h2>Neuer Aufkleber</h2><p>Dieser QR-Code ist noch keinem Gegenstand zugeordnet. Wem soll er gehören?</p><label>Gegenstand<select name="t">'+free.map(([c,x])=>'<option value="'+c+'|'+e(x.id)+'">'+e(x.name)+' ('+(c==='boxen'?'Box':'Werkzeug')+')</option>').join('')+'</select></label>'+acts('Zuordnen'),
@@ -439,6 +448,8 @@ async function backupXlsx(){
    XLSX.utils.book_append_sheet(wb,sheet(S.boxen,gc),'Boxen');
    XLSX.utils.book_append_sheet(wb,sheet(S.werkzeuge,gc),'Werkzeuge');
    XLSX.utils.book_append_sheet(wb,sheet(S.merkmale||[],[['art','Art'],['name','Merkmal']]),'Merkmale');
+   XLSX.utils.book_append_sheet(wb,sheet(S.verleihungen,[['code','Code'],['name','Gerät'],['person','Name'],['abteilung','Abteilung'],['seit','Seit'],['bis','Rückgabe bis'],['notiz','Notiz'],['zurueck','Zurück am'],['zurueckVon','Zurück von']]),'Verleihungen');
+   XLSX.utils.book_append_sheet(wb,sheet(S.betriebsmittel,[['code','Code'],['name','Bezeichnung']]),'Betriebsmittel');
    XLSX.writeFile(wb,'pb-pool-sicherung-'+today()+'.xlsx');toast('Sicherung heruntergeladen')}catch(err){fail(err)}
 }
 
@@ -464,6 +475,78 @@ function huHint(){
   openDlg('<h2>HU bald fällig</h2><p style="color:var(--mute);margin-top:0">Diese Fahrzeuge brauchen in den nächsten 4 Wochen eine HU oder sind schon drüber:</p><ul class="hist">'+due.map(v=>{const o=parse(v.hu)<parse(today());return '<li><b>'+e(v.kennz)+'</b> '+e(v.kurz||'')+'<br><small class="d-'+(o?'over':'soon')+'">'+(o?'überfällig seit ':'fällig bis ')+de(v.hu)+'</small></li>'}).join('')+'</ul><div class="acts"><button class="btn b-soft" value="x">Später</button><button class="btn b-pri" type="button" data-go="fuhrpark">Zum Fuhrpark</button></div>');
 }
 
+/* Verleihungen (Betriebsmittel mit PBW-Code) */
+function lendCard(l){const back=!!l.zurueck,od=lendOver(l);return '<article class="card it sx g-'+(back?'frei':'weg')+'"><div class="r1"><h3>'+e(l.name)+'</h3><div class="sp"><span class="pill '+(back?'frei':'weg')+'">'+(back?'Zurück':od?'Überfällig':'Verliehen')+'</span></div></div><p class="sub">'+e(l.code)+'</p>'+
+  '<p class="ln">Abteilung: <b>'+e(l.abteilung||'–')+'</b><br>'+e(l.person||'–')+' <span>· seit '+de(l.seit)+'</span>'+(l.bis&&!back?'<br><span'+(od?' class="od"':'')+'>Rückgabe bis '+de(l.bis)+(od?' (überfällig)':'')+'</span>':'')+(l.notiz?'<br><span>'+e(l.notiz)+'</span>':'')+(back?'<br><span>Zurückgegeben am '+de(l.zurueck)+(l.zurueckVon?' · '+e(l.zurueckVon):'')+'</span>':'')+'</p>'+
+  (back?'':'<button class="btn b-out wide" data-lret="'+e(l.id)+'">'+ic('ret')+'Zurückgeben</button>')+
+  '<div class="cl">'+(back?'<button class="link" data-lnew="'+e(l.code)+'">Wieder verleihen</button>':'')+'<button class="link" data-lhist="'+e(l.code)+'">Verlauf</button>'+(isAdmin()?'<button class="link" data-ldel="'+e(l.id)+'">Löschen</button>':'')+'</div></article>'}
+function lendings(){
+  const o=openLends(),q=x=>match(x,['name','code','person','abteilung','notiz']);
+  let a=S.verleihungen.filter(l=>(lendFilter==='offen'?!l.zurueck:lendFilter==='zurueck'?!!l.zurueck:true)&&q(l));
+  a.sort((x,y)=>(!x.zurueck?0:1)-(!y.zurueck?0:1)||(lendOver(y)-lendOver(x))||(x.zurueck?String(y.zurueck).localeCompare(String(x.zurueck)):String(x.seit).localeCompare(String(y.seit))));
+  const ch=(k,l)=>'<button class="chip" data-lf="'+k+'" aria-pressed="'+(lendFilter===k)+'">'+l+'</button>';
+  return searchBox('Gerät, PBW-Nummer, Name oder Abteilung')+
+  '<div class="chips">'+ch('offen','Verliehen ('+o.length+')')+ch('zurueck','Zurückgegeben')+ch('alle','Alle')+(isAdmin()?'<button class="chip" data-bmcsv="1">'+ic('up')+' Geräteliste hochladen (CSV)</button>':'')+'</div>'+
+  '<div class="list">'+(a.map(lendCard).join('')||'<p class="empty">'+(lendFilter==='offen'&&!filter?'Gerade ist nichts verliehen.<br>Scanne oben rechts einen PBW-Aufkleber oder tippe unten auf „Verleihen“.':'Nichts gefunden.')+'</p>')+'</div>'+
+  '<p class="note">'+S.betriebsmittel.length+' Betriebsmittel in der Geräteliste</p>';
+}
+const abtList=()=>[...new Set([...S.verleihungen,...S.boxen,...S.werkzeuge].map(o=>o.abteilung).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+function bmScanned(code){
+  const l=openLends().find(x=>x.code===code);
+  if(!l){bmLendDialog({code});return}
+  openDlg('<h2>'+e(l.name)+'</h2><p style="color:var(--mute)">'+e(code)+'</p><p>Ist gerade verliehen an <b>'+e(l.person)+'</b> (Abteilung '+e(l.abteilung)+') seit '+de(l.seit)+(l.bis?', Rückgabe bis '+de(l.bis):'')+'.</p><div class="acts"><button class="btn b-soft" value="x">Schließen</button><button class="btn b-pri" type="button" data-lret="'+e(l.id)+'">Zurückgeben</button></div>');
+}
+function bmLendDialog(pre){
+  const code=pre&&pre.code||'',name=code?bmName(code):'';
+  const head=code?'<h2>'+e(name||'Gerät')+' verleihen</h2><p style="color:var(--mute);margin-top:-8px">'+e(code)+(name?'':' · nicht in der Geräteliste')+'</p>'+(name?'':fld('name','Bezeichnung','','text','required autocomplete="off"'))
+   :'<h2>Betriebsmittel verleihen</h2><label>Gerät (PBW-Nummer oder Name)<input name="geraet" required autocomplete="off" list="bml" placeholder="z. B. PBW-0001"></label><datalist id="bml">'+S.betriebsmittel.map(b=>'<option value="'+e(b.code+' · '+b.name)+'">').join('')+'</datalist>';
+  openDlg(head+fld('person','Name','','text','required autocomplete="off"')+fld('abteilung','Abteilung','','text','required autocomplete="off" list="abl"')+'<datalist id="abl">'+abtList().map(o=>'<option value="'+e(o)+'">').join('')+'</datalist>'+fld('seit','Ab',today(),'date','required')+fld('bis','Rückgabe geplant bis (optional)','','date','min="'+today()+'"')+fld('notiz','Notiz (optional)','','text','placeholder="z. B. mit Kabelsatz" autocomplete="off"')+acts('Verleihen'),
+  async fd=>{
+    let c=code,n=name||(fd.name||'').trim();
+    if(!c){const g=String(fd.geraet||'').trim(),m=g.match(/^(PBW-\d+)/i);
+      if(m){c=m[1].toUpperCase();n=bmName(c)||g.replace(/^PBW-\d+\s*·?\s*/i,'')}
+      else{const hit=S.betriebsmittel.filter(b=>b.name.toLowerCase()===g.toLowerCase());if(hit.length!==1)throw new Error(hit.length?'Diesen Namen gibt es mehrmals. Bitte das Gerät mit PBW-Nummer aus der Liste wählen.':'Gerät nicht gefunden. Bitte aus der Liste wählen oder die PBW-Nummer eingeben.');c=hit[0].code;n=hit[0].name}
+      if(!n)throw new Error('Diese PBW-Nummer steht nicht in der Geräteliste.')}
+    const res=await Pool.store.lend({code:c,name:n,person:fd.person.trim(),abteilung:fd.abteilung.trim(),seit:fd.seit,bis:fd.bis||'',notiz:(fd.notiz||'').trim()});
+    if(res==='taken'){const l=openLends().find(x=>x.code===c);openDlg('<h2>Schon verliehen</h2><p>'+e(n)+' ist bereits'+(l?' an '+e(l.person)+' (Abteilung '+e(l.abteilung)+')':'')+' verliehen. Bitte erst zurückgeben.</p><div class="acts" style="grid-template-columns:1fr"><button class="btn b-pri" value="x">OK</button></div>');return false}
+    toast('Verliehen');if(route()!=='verleih')location.hash='verleih';
+  });
+}
+function lendRetDialog(l){if(!l)return;openDlg('<h2>Zurückgeben?</h2><p>'+e(l.name)+' ('+e(l.code)+') war bei '+e(l.person)+', Abteilung '+e(l.abteilung)+', seit '+de(l.seit)+'.</p>'+fld('zurueck','Zurück am',today(),'date','required max="'+today()+'"')+acts('Zurückgeben'),
+  async fd=>{await Pool.store.giveBack(l.id,me&&me.name||'',fd.zurueck||today());toast('Zurückgegeben')})}
+async function lendHistDialog(code){
+  openDlg('<h2>Verlauf: '+e(bmName(code)||code)+'</h2><p style="color:var(--mute);margin-top:-8px">'+e(code)+'</p><div id="hl"><p class="note">Lade…</p></div><div class="acts" style="grid-template-columns:1fr"><button class="btn b-soft" value="x">Schließen</button></div>');
+  try{const rows=await Pool.store.lendHistory(code);
+   $('#hl').innerHTML=rows.length?'<ul class="hist">'+rows.map(l=>'<li><b>Verliehen</b> <span>'+de(l.seit)+(l.zurueck?' bis '+de(l.zurueck):' · noch weg')+'</span><br><small>'+e(l.person)+' · Abt. '+e(l.abteilung)+(l.notiz?' · '+e(l.notiz):'')+'</small></li>').join('')+'</ul>':'<p class="note">Noch nie verliehen.</p>'}
+  catch(err){$('#hl').innerHTML='<p class="note">'+e(err.message)+'</p>'}
+}
+function parseCsv(txt){
+  txt=txt.replace(/^\uFEFF/,'');const first=txt.split(/\r?\n/)[0]||'',sep=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':',';
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}
+    else cur+=c}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+async function importCsv(file){
+  try{const buf=await file.arrayBuffer();let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){txt=new TextDecoder('windows-1252').decode(buf)}
+   const rows=parseCsv(txt),h=(rows[0]||[]).map(x=>x.trim().toLowerCase());
+   let ci=h.findIndex(x=>x.startsWith('qr')),ni=h.findIndex(x=>x.startsWith('bezeichnung')||x==='name');
+   if(ci<0)ci=h.findIndex(x=>x.includes('id'));
+   if(ci<0||ni<0)throw new Error('In der Datei fehlen die Spalten „QR-Code“ und „Bezeichnung“.');
+   const map=new Map();for(const r of rows.slice(1)){const c=String(r[ci]||'').trim().toUpperCase(),n=String(r[ni]||'').trim();if(isBm(c)&&n)map.set(c,n)}
+   const list=[...map].map(([code,name])=>({code,name}));
+   if(!list.length)throw new Error('Keine Zeilen mit PBW-Nummer gefunden.');
+   const neu=list.filter(x=>!S.betriebsmittel.some(b=>b.code===x.code)).length,geaendert=list.filter(x=>S.betriebsmittel.some(b=>b.code===x.code&&b.name!==x.name)).length;
+   openDlg('<h2>Geräteliste aktualisieren</h2><p>'+list.length+' Geräte in der Datei: <b>'+neu+' neu</b>, <b>'+geaendert+' mit geändertem Namen</b>, der Rest bleibt gleich.</p><p style="color:var(--mute);font-size:14px">Geräte, die nicht in der Datei stehen, bleiben in der Liste. Laufende Verleihungen behalten ihren Namen.</p>'+acts('Übernehmen'),
+    async()=>{await Pool.store.importBm(list);toast('Geräteliste aktualisiert')})}
+  catch(err){fail(err)}
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='bmfile'&&ev.target.files[0]){importCsv(ev.target.files[0]);ev.target.value=''}});
+
 /* Ereignisse */
 document.addEventListener('click',async ev=>{
   const t=ev.target.closest('button');if(!t)return;const r=route(),col=VIEWS[r]?.col,d=t.dataset,find=id=>S[col].find(x=>x.id===id);
@@ -471,6 +554,12 @@ document.addEventListener('click',async ev=>{
   else if(d.pk==='add'){t.disabled=true;try{const r=await Pool.store.passkeyAdd();if(r!=='cancel'){$('#dlg').close();toast(r==='exists'?'Face ID ist schon eingerichtet':'Face ID eingerichtet');try{localStorage.setItem('pool-pk','1')}catch(_){}}}catch(err){$('#dlg').close();fail(err)}t.disabled=false}
   else if(d.pk==='later'){try{localStorage.setItem('pool-pk','later')}catch(_){}$('#dlg').close()}
   else if(d.backup)backupXlsx();
+  else if(d.lf!==undefined){lendFilter=d.lf;render()}
+  else if(d.lret)lendRetDialog(S.verleihungen.find(l=>l.id===d.lret));
+  else if(d.lhist)lendHistDialog(d.lhist);
+  else if(d.ldel){const id=d.ldel;openDlg('<h2>Verleihung löschen?</h2><p>Der Eintrag wird für alle entfernt. Zum normalen Abschließen bitte „Zurückgeben“ nehmen.</p>'+acts('Löschen','','b-red'),async()=>{await Pool.store.delLend(id);toast('Gelöscht')})}
+  else if(d.lnew)bmLendDialog(d.lnew==='1'?null:{code:d.lnew});
+  else if(d.bmcsv)$('#bmfile').click();
   else if(d.logout)Pool.store.logout();
   else if(d.profile)profileDialog();
   else if(d.go){if($('#dlg').open)$('#dlg').close();location.hash=d.go}
@@ -512,15 +601,15 @@ document.addEventListener('submit',async ev=>{
   let seen=null;try{seen=localStorage.getItem('pool-pk')}catch(_){}
   if(Pool.store.passkeyOk&&!seen)setTimeout(()=>openDlg('<h2>Face ID einrichten?</h2><p>Dann meldest du dich auf diesem Gerät künftig mit einem Blick an, ohne Passwort.</p><button type="button" class="btn b-pri" data-pk="add">'+ic('face')+'Jetzt einrichten</button><button type="button" class="btn b-soft" data-pk="later">Später</button>'),600);
 });
-$('#add').onclick=()=>{const r=route();r==='fuhrpark'?vehDialog():itemDialog(VIEWS[r].col)};
+$('#add').onclick=()=>{const r=route();r==='fuhrpark'?vehDialog():r==='verleih'?bmLendDialog():itemDialog(VIEWS[r].col)};
 $('#scan').onclick=()=>scanFind();
 $('#reload').onclick=()=>{Pool.store&&Pool.store.reload();toast('Aktualisiert')};
-addEventListener('hashchange',()=>{takeHash();if(pendingQ){resolvePending();return}if(!keepFocus)focusId='';keepFocus=false;filter='';fxFilter=[];lagerFilter='';tireFilter='';huFilter='';stFilter='';render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{takeHash();if(pendingQ){resolvePending();return}if(!keepFocus)focusId='';keepFocus=false;filter='';fxFilter=[];lagerFilter='';tireFilter='';huFilter='';stFilter='';lendFilter='offen';render();scrollTo(0,0)});
 render();
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js?v=20261216e"></script>
-<script src="store.js?v=20261217b"></script>
+<script src="store.js?v=20261217c"></script>
 </body>
 </html>
