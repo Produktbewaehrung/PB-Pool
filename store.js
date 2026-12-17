@@ -59,6 +59,9 @@
       for(let i=0;i<list.length;i+=500){ok(await sb.from('betriebsmittel').upsert(list.slice(i,i+500).map(x=>({id:x.code,name:x.name,updated_at:now()}))))}
       await loadBm();
     },
+    async archiv(){if(!await fresh())return [];const{data,error}=await sb.from('archiv').select('*').order('geloescht_am',{ascending:false}).limit(500);if(error)throw new Error(/relation|does not exist|schema cache/i.test(error.message)?'Das Archiv ist in der Datenbank noch nicht eingerichtet.':'Archiv konnte nicht geladen werden: '+error.message);return data||[]},
+    async restore(id){const{error}=await sb.rpc('archiv_wiederherstellen',{p_id:id});if(error)throw new Error(error.code==='23505'?'Das geht nicht: Ein Eintrag mit dieser Nummer oder diesem QR-Code existiert schon.':'Wiederherstellen hat nicht geklappt: '+error.message);await loadAll()},
+    async purge(id){ok(await sb.from('archiv').delete().eq('id',id))},
     async login(email,password){const{error}=await sb.auth.signInWithPassword({email,password});return error||null},
     logout(){sb.auth.signOut()},
     async addMerkmal(art,name){const{error}=await sb.from('merkmale').insert({art,name});if(error&&error.code!=='23505')throw new Error('Merkmal konnte nicht angelegt werden: '+error.message);await load('merkmale')},
