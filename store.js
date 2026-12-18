@@ -40,9 +40,10 @@
     const{data,error}=await sb.from(t).select('*');
     if(error){Pool.update({stale:true});return}
     if(t==='merkmale'){Pool.update({data:{merkmale:data}});return}
+    if(t==='ausgeblendet'){Pool.update({data:{ausgeblendet:data}});return}
     Pool.update({mode:'db',stale:false,data:t==='fahrzeuge'?{fahrzeuge:data.map(veh)}:{boxen:data.filter(r=>r.art==='box').map(item),werkzeuge:data.filter(r=>r.art==='werkzeug').map(item)}});
   }
-  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete'),load('merkmale'),loadBm(),loadLend(),loadRs()])};
+  const loadAll=async()=>{if(!await fresh())return;await Promise.all([load('fahrzeuge'),load('geraete'),load('merkmale'),load('ausgeblendet').catch(()=>{}),loadBm(),loadLend(),loadRs()])};
   let chan=null;
   function live(on){
     if(chan){sb.removeChannel(chan);chan=null}
@@ -96,6 +97,7 @@
       for(const r of g||[]){const{error:e3}=await sb.from('geraete').update({merkmale:r.merkmale.filter(x=>x!==name)}).eq('id',r.id);if(e3)throw new Error(e3.message)}
       const{error}=await sb.from('merkmale').delete().eq('art',art).eq('name',name);if(error)throw new Error('Merkmal konnte nicht gelöscht werden: '+error.message);
       await Promise.all([load('merkmale'),load('geraete')])},
+    async hideEntry(liste,wert){const{error}=await sb.from('ausgeblendet').insert({liste,wert});if(error&&error.code!=='23505')throw new Error('Konnte nicht ausgeblendet werden: '+error.message);await load('ausgeblendet')},
     passkeyOk:!!(window.PublicKeyCredential&&navigator.credentials),
     async passkeyLogin(){const{error}=await sb.auth.signInWithPasskey();return error||null},
     async passkeyAdd(){const sess=await fresh();if(!sess)throw new Error('Deine Anmeldung ist abgelaufen. Bitte melde dich ab und mit Passwort neu an, dann klappt Face ID.');const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
