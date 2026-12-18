@@ -84,6 +84,18 @@
     async login(email,password){const{error}=await sb.auth.signInWithPassword({email,password});return error||null},
     logout(){sb.auth.signOut()},
     async addMerkmal(art,name){const{error}=await sb.from('merkmale').insert({art,name});if(error&&error.code!=='23505')throw new Error('Merkmal konnte nicht angelegt werden: '+error.message);await load('merkmale')},
+    async renameMerkmal(art,alt,neu){
+      const{data:ex}=await sb.from('merkmale').select('id').eq('art',art).eq('name',neu);
+      const q=ex&&ex.length?sb.from('merkmale').delete().eq('art',art).eq('name',alt):sb.from('merkmale').update({name:neu}).eq('art',art).eq('name',alt);
+      const{error}=await q;if(error)throw new Error('Merkmal konnte nicht umbenannt werden: '+error.message);
+      const{data:g,error:e2}=await sb.from('geraete').select('id,merkmale').eq('art',art).contains('merkmale',[alt]);if(e2)throw new Error(e2.message);
+      for(const r of g||[]){const m=[...new Set(r.merkmale.map(x=>x===alt?neu:x))];const{error:e3}=await sb.from('geraete').update({merkmale:m}).eq('id',r.id);if(e3)throw new Error(e3.message)}
+      await Promise.all([load('merkmale'),load('geraete')])},
+    async delMerkmal(art,name){
+      const{data:g,error:e2}=await sb.from('geraete').select('id,merkmale').eq('art',art).contains('merkmale',[name]);if(e2)throw new Error(e2.message);
+      for(const r of g||[]){const{error:e3}=await sb.from('geraete').update({merkmale:r.merkmale.filter(x=>x!==name)}).eq('id',r.id);if(e3)throw new Error(e3.message)}
+      const{error}=await sb.from('merkmale').delete().eq('art',art).eq('name',name);if(error)throw new Error('Merkmal konnte nicht gelöscht werden: '+error.message);
+      await Promise.all([load('merkmale'),load('geraete')])},
     passkeyOk:!!(window.PublicKeyCredential&&navigator.credentials),
     async passkeyLogin(){const{error}=await sb.auth.signInWithPasskey();return error||null},
     async passkeyAdd(){const sess=await fresh();if(!sess)throw new Error('Deine Anmeldung ist abgelaufen. Bitte melde dich ab und mit Passwort neu an, dann klappt Face ID.');const{data,error}=await sb.auth.registerPasskey();if(error){if(error.code==='webauthn_credential_exists')return 'exists';if(/abort|cancel|NotAllowed/i.test(error.name+error.message))return 'cancel';throw new Error(error.code==='passkey_disabled'?'Face ID ist in Supabase noch nicht eingeschaltet.':'Face ID konnte nicht eingerichtet werden: '+error.message)}return 'ok'},
